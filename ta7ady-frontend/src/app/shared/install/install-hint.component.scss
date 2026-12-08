@@ -1,6 +1,10 @@
 :host {
   display: inline-flex;
   flex: none;
+  // The home header row is laid out LTR on purpose (see home.component.scss),
+  // so the sheet must re-declare RTL instead of inheriting the header's
+  // direction - otherwise the Arabic copy and the close button are mirrored.
+  direction: rtl;
 }
 
 // Secondary round chip matching the gear/wheel visual language, one step

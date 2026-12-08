@@ -39,7 +39,7 @@ export class InstallHintComponent {
   readonly sheetOpen = signal(false);
 
   readonly steps: Record<InstallPlatform, string> = {
-    android: 'من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+    android: 'من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إنشاء اختصار».',
     ios: 'من زر المشاركة في سفاري اختر «إضافة إلى الشاشة الرئيسية».',
     desktop: 'اضغط أيقونة التثبيت في شريط العنوان.',
     other: 'المتصفح ده مبيدعمش تثبيت الموقع كتطبيق.',

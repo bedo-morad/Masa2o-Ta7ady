@@ -1,5 +1,6 @@
 @if (!installed) {
   <button
+    #chip
     type="button"
     class="install-chip"
     aria-label="تثبيت الموقع كتطبيق"
@@ -10,10 +11,18 @@
 
   @if (sheetOpen()) {
     <div class="backdrop" (click)="closeSheet()"></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-label="تثبيت الموقع كتطبيق">
+    <div
+      #sheet
+      class="sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="تثبيت الموقع كتطبيق"
+      (keydown)="onSheetKeydown($event)"
+    >
       <header class="sheet-head">
         <h2>تثبيت الموقع كتطبيق</h2>
         <button
+          #closeButton
           type="button"
           class="sheet-close"
           aria-label="إغلاق تعليمات التثبيت"

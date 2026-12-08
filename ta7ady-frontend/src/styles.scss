@@ -68,6 +68,13 @@ body {
   background: var(--pitch-bg);
   color: var(--pitch-ink);
   font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+  // iOS standalone draws under the notch and home indicator. Inset the app
+  // content with physical safe-area insets (the app is RTL, so logical
+  // properties would mirror them wrongly). env() is 0 without a notch.
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
 }
 
 .text-muted {

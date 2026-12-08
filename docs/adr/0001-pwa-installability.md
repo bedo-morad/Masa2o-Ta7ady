@@ -35,9 +35,10 @@ or API at all - only Share -> Add to Home Screen - and relies on `apple-touch-ic
 4. **iOS.** Add `apple-mobile-web-app-capable`, a `black-translucent` status bar,
    `viewport-fit=cover`, and physical `env(safe-area-inset-*)` padding - never
    logical properties, because the UI is RTL.
-5. **Discovery.** A persistent header chip plus a one-time dismissible bottom bar
-   advertise installation; both are hidden when the app already runs standalone.
-   Dismissal persists in `localStorage` under `ta7ady-install-dismissed`.
+5. **Discovery.** A persistent header chip opens a short Arabic instruction
+   sheet (Android, iOS, desktop). It is hidden when the app already runs
+   standalone. A one-time dismissible bottom bar was tried and removed: it
+   overlays the game grid and duplicates the chip.
 6. **Verification.** A post-build CI script asserts the built manifest link,
    required members and icon files. The standalone window and iOS behaviour are
    verified manually on real devices.
@@ -61,7 +62,8 @@ Negative and limits:
   a staleness/refresh policy, a separate product decision.
 - **A custom install button driven by `beforeinstallprompt`** - rejected:
   Chromium-only, and it would have to be hidden on iOS anyway.
-- **Bottom bar only** - rejected: it is dismissible, so a persistent header chip
-  keeps installation discoverable.
+- **Bottom bar only** - rejected: it is dismissible and overlays the game grid,
+  so a persistent header chip keeps installation discoverable without covering
+  controls.
 - **Keeping the transparent icon** - rejected: launchers composite it badly
   against arbitrary backgrounds.

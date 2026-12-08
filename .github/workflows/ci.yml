@@ -55,6 +55,8 @@ jobs:
       - working-directory: ta7ady-frontend
         run: npx ng build
       - working-directory: ta7ady-frontend
+        run: node scripts/check-manifest.mjs
+      - working-directory: ta7ady-frontend
         run: npx ng test --watch=false
 
   docker:

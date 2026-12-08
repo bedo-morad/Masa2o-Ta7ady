@@ -4,6 +4,13 @@
   padding: 2.5rem 1rem 3rem;
 }
 
+// The one-time install bar is fixed to the viewport bottom; reserve its
+// height (plus the safe-area inset it carries) so it never covers the last
+// links while it is visible.
+.home.install-bar-visible {
+  padding-bottom: calc(3rem + 76px + env(safe-area-inset-bottom, 0px));
+}
+
 .hero {
   display: flex;
   align-items: center;

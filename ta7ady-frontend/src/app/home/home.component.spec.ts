@@ -46,4 +46,21 @@ describe('HomeComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-settings-modal')).toBeTruthy();
   });
+
+  it('places the install chip between the gear and the wheel', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+    const actions = fixture.nativeElement.querySelector('.menu-actions') as HTMLElement;
+    const children = Array.from(actions.children);
+    expect(children[0].classList.contains('gear')).toBe(true);
+    expect(children[1].tagName.toLowerCase()).toBe('app-install-hint');
+    expect(children[1].querySelector('.install-chip')).toBeTruthy();
+    expect(children[2].classList.contains('wheel-link')).toBe(true);
+
+    // The visible bar reserves bottom space so it never covers the last links.
+    fixture.detectChanges();
+    expect((fixture.nativeElement.querySelector('.home') as HTMLElement).classList).toContain(
+      'install-bar-visible',
+    );
+  });
 });

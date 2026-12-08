@@ -56,11 +56,5 @@ describe('HomeComponent', () => {
     expect(children[1].tagName.toLowerCase()).toBe('app-install-hint');
     expect(children[1].querySelector('.install-chip')).toBeTruthy();
     expect(children[2].classList.contains('wheel-link')).toBe(true);
-
-    // The visible bar reserves bottom space so it never covers the last links.
-    fixture.detectChanges();
-    expect((fixture.nativeElement.querySelector('.home') as HTMLElement).classList).toContain(
-      'install-bar-visible',
-    );
   });
 });

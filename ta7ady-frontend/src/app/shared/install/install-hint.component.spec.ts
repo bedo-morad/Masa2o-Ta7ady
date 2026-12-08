@@ -29,13 +29,11 @@ function stubUserAgent(userAgent: string): void {
 
 describe('InstallHintComponent', () => {
   beforeEach(async () => {
-    localStorage.clear();
     Reflect.deleteProperty(window, 'matchMedia');
     await TestBed.configureTestingModule({ imports: [InstallHintComponent] }).compileComponents();
   });
 
   afterEach(() => {
-    localStorage.clear();
     Reflect.deleteProperty(window, 'matchMedia');
     Reflect.deleteProperty(window.navigator, 'userAgent');
   });
@@ -46,33 +44,6 @@ describe('InstallHintComponent', () => {
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.install-chip')).toBeNull();
-    expect(el.querySelector('.install-bar')).toBeNull();
-  });
-
-  it('shows the one-time install bar on first visit', () => {
-    stubMatchMedia(false);
-    const fixture = TestBed.createComponent(InstallHintComponent);
-    fixture.detectChanges();
-    const bar = (fixture.nativeElement as HTMLElement).querySelector('.install-bar');
-    expect(bar?.textContent).toContain('ثبّت التطبيق للوصول السريع');
-  });
-
-  it('hides the bar after dismissal, persists it and keeps the chip', () => {
-    stubMatchMedia(false);
-    const fixture = TestBed.createComponent(InstallHintComponent);
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-
-    (el.querySelector('.bar-close') as HTMLButtonElement).click();
-    fixture.detectChanges();
-
-    expect(el.querySelector('.install-bar')).toBeNull();
-    expect(el.querySelector('.install-chip')).toBeTruthy();
-    expect(localStorage.getItem('ta7ady-install-dismissed')).toBe('1');
-
-    const second = TestBed.createComponent(InstallHintComponent);
-    second.detectChanges();
-    expect((second.nativeElement as HTMLElement).querySelector('.install-bar')).toBeNull();
   });
 
   it('opens the instruction sheet from the header chip', () => {

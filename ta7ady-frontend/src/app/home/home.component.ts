@@ -15,7 +15,6 @@ export class HomeComponent {
   readonly games = GAME_CATALOG;
   readonly settingsOpen = signal(false);
   readonly wakeNoticeVisible = signal(true);
-  readonly installBarVisible = signal(false);
 
   openSettings(): void {
     this.settingsOpen.set(true);

@@ -1,10 +1,10 @@
-<div class="home" [class.install-bar-visible]="installBarVisible()">
+<div class="home">
   <header class="hero">
     <div class="menu-actions">
       <button type="button" class="gear" (click)="openSettings()" aria-label="فتح الإعدادات">
         <i class="fa-solid fa-gear"></i>
       </button>
-      <app-install-hint (barVisibility)="installBarVisible.set($event)" />
+      <app-install-hint />
       <a routerLink="/game-wheel" class="wheel-link" aria-label="عجلة اختيار لعبة">
         <i class="fa-solid fa-dharmachakra" aria-hidden="true"></i>
       </a>

@@ -120,8 +120,8 @@ rejected case-insensitively (409). No auth in v1.
 - Structure: `home/`, `password/`, `acting/`, `ihbid/`, `offside/`, `manage/` (each `.ts` +
   `.html` + `.scss` + `.spec.ts`), `shared/timer/`, `shared/scoreboard/`, `api.service.ts`
   (CRUD + `API_BASE` export), `theme.service.ts` (signal + localStorage + `data-theme`).
-- Themes (CSS vars only, switchable on home, persisted): `night` ليلي (default, green/black),
-  `sand` رملي (warm sand + bronze secondary, light), `lapis` لازورد (Deep Lapis + Warm Sand +
+- Themes (CSS vars only, switchable on home, persisted): `night` ليلي (green/black),
+  `sand` رملي (warm sand + bronze secondary, light), `lapis` لازورد (default, Deep Lapis + Warm Sand +
   Muted Amber tokens: lapis/amber dark). Arabic font: Tajawal (400/700/800), radius 16px.
 - Quality gates: `npx ng build` green; impeccable `detect.mjs` clean. One authored motion only
   (card flip, with `prefers-reduced-motion` off-ramp); timer bar animates via `transform`.

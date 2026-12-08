@@ -1,6 +1,9 @@
 # DEPLOY — Masa2o Ta7ady
 
-Production deploy is container-only. Local dev uses
+Production has two paths: the public site is the Render static site in `render.yaml`
+(frontend static build, API proxied to the Render backend, TLS via Cloudflare in front);
+Docker Compose/nginx (also deployable through Coolify) is the self-hosted option. Keep
+`render.yaml`'s `branch` equal to the branch actually deployed. Local dev uses
 (`docker compose up -d` for postgres, `.\mvnw spring-boot:run`, `npx ng serve`).
 
 ### Local frontend and API

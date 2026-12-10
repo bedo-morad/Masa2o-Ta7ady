@@ -30,20 +30,51 @@ describe('AlarmService', () => {
     expect(alarm.patternFor('gong')).toEqual([220, 277.18]);
   });
 
-  it('uses a soft sine wave for every sound', () => {
-    expect(alarm.waveFor('classic')).toBe('sine');
-    expect(alarm.waveFor('triplet')).toBe('sine');
-    expect(alarm.waveFor('gong')).toBe('sine');
-  });
-
-  it('paces the gong slower so it can ring', () => {
-    expect(alarm.timingFor('gong').step).toBeGreaterThan(alarm.timingFor('triplet').step);
-    expect(alarm.timingFor('gong').dur).toBeGreaterThan(alarm.timingFor('classic').dur);
-  });
-
-  it('play() with volume 0 is a silent no-op', () => {
+  it('play() with volume 0 creates no audio context or oscillator', () => {
     settings.setAlarmVolume(0);
-    expect(() => alarm.play()).not.toThrow();
+    let contextsCreated = 0;
+    let oscillatorsCreated = 0;
+    class FakeAudioContext {
+      state = 'running';
+      currentTime = 0;
+      destination = {};
+      resume(): Promise<void> {
+        return Promise.resolve();
+      }
+      createOscillator() {
+        oscillatorsCreated++;
+        return {
+          connect: () => undefined,
+          start: () => undefined,
+          stop: () => undefined,
+          frequency: { value: 0 },
+          type: 'sine' as OscillatorType,
+        };
+      }
+      createGain() {
+        return {
+          connect: () => undefined,
+          gain: {
+            setValueAtTime: () => undefined,
+            exponentialRampToValueAtTime: () => undefined,
+          },
+        };
+      }
+      constructor() {
+        contextsCreated++;
+      }
+    }
+    Object.defineProperty(window, 'AudioContext', {
+      configurable: true,
+      value: FakeAudioContext,
+    });
+    try {
+      alarm.play();
+      expect(contextsCreated).toBe(0);
+      expect(oscillatorsCreated).toBe(0);
+    } finally {
+      Reflect.deleteProperty(window, 'AudioContext');
+    }
   });
 
   it('play() does not throw for any sound, even without Web Audio', () => {

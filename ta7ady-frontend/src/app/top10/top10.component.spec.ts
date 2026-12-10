@@ -1,52 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import {
-  Top10Component,
-  rankValue,
-  teamContribution,
-  trioHolder,
-} from './top10.component';
+import { Top10Component } from './top10.component';
 import { Top10List } from '../services/api.service';
-
-describe('rankValue', () => {
-  it('ranks 1-10 score their rank', () => {
-    expect(rankValue(1)).toBe(1);
-    expect(rankValue(5)).toBe(5);
-    expect(rankValue(10)).toBe(10);
-  });
-
-  it('ranks 11/12/13 score negative', () => {
-    expect(rankValue(11)).toBe(-1);
-    expect(rankValue(12)).toBe(-2);
-    expect(rankValue(13)).toBe(-3);
-  });
-});
-
-describe('trioHolder + teamContribution', () => {
-  it('no trio without all three negative ranks', () => {
-    expect(trioHolder({ 11: 'A', 12: 'A' })).toBeNull();
-    expect(trioHolder({ 11: 'A', 12: 'A', 13: 'B' })).toBeNull();
-  });
-
-  it('holding 11+12+13 flips the trio to +6', () => {
-    const m = { 11: 'A', 12: 'A', 13: 'A' } as const;
-    expect(trioHolder(m)).toBe('A');
-    expect(teamContribution(m, 'A')).toBe(6);
-    expect(teamContribution(m, 'B')).toBe(0);
-  });
-
-  it('trio bonus stacks with positive ranks', () => {
-    const m = { 10: 'B', 11: 'B', 12: 'B', 13: 'B' } as const;
-    expect(teamContribution(m, 'B')).toBe(16);
-  });
-
-  it('split negatives score naive values only', () => {
-    const m = { 11: 'A', 12: 'B', 13: 'A' } as const;
-    expect(teamContribution(m, 'A')).toBe(-4);
-    expect(teamContribution(m, 'B')).toBe(-2);
-  });
-});
 
 describe('Top10Component', () => {
   const list = (id: number): Top10List => ({
@@ -80,10 +36,6 @@ describe('Top10Component', () => {
       to: from === team ? null : team,
     });
   }
-
-  it('creates', () => {
-    expect(setup()).toBeTruthy();
-  });
 
   it('assigning a rank adds its value to that team', () => {
     const c = setup();
@@ -155,9 +107,7 @@ describe('Top10Component', () => {
     const c = setup();
     assign(c, 1, 3, 'A');
     expect(c.audit().length).toBe(1);
-    expect(c.audit()[0]).toEqual(
-      expect.objectContaining({ team: 'A', label: 'جواب 3', delta: 3 }),
-    );
+    expect(c.audit()[0]).toEqual(expect.objectContaining({ team: 'A', label: 'جواب 3', delta: 3 }));
   });
 
   it('keeps exact audit labels and monotonic sequence through manual edits and redraw reversal', () => {

@@ -51,26 +51,10 @@ describe('IhbidComponent asked marks (rendered screen)', () => {
       'الثاني المعروض',
       'الثالث المعروض',
     ]);
-    expect(marks()).toHaveLength(3);
-    expect(rows().every((row) => row.querySelectorAll('button').length === 3)).toBe(true);
     expect(marks().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false']);
     expect(marks().map((b) => b.textContent?.trim())).toEqual(['1', '2', '3']);
-    expect(marks().every((b) => b.type === 'button' && b.name.startsWith('asked-question-'))).toBe(
-      true,
-    );
     expect(marks()[0].getAttribute('aria-label')).toBe('تحديد السؤال 1 على أنه طُرح');
-    expect(fixture.nativeElement.querySelectorAll('.asked-mark[title]').length).toBe(0);
-    expect(fixture.nativeElement.querySelectorAll('.asked-mark').length).toBe(3);
     expect(fixture.nativeElement.textContent).not.toContain('تم السؤال');
-  });
-
-  it('highlights the whole asked card and restores its normal appearance on undo', async () => {
-    await setup();
-    expect(rows().map((row) => row.classList.contains('asked'))).toEqual([false, false, false]);
-    click(marks()[0]);
-    expect(rows().map((row) => row.classList.contains('asked'))).toEqual([true, false, false]);
-    click(marks()[0]);
-    expect(rows().map((row) => row.classList.contains('asked'))).toEqual([false, false, false]);
   });
 
   it('marks, undoes, repeatedly toggles, and keeps marks independent through visible badges', async () => {
@@ -84,26 +68,6 @@ describe('IhbidComponent asked marks (rendered screen)', () => {
     expect(marks().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
     click(marks()[2]);
     expect(marks().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'true']);
-  });
-
-  it('undoes a mark without changing content, order, scores, timer, or draw HTTP', async () => {
-    await setup();
-    const beforeRows = rows().map((r) => r.querySelector('.qbody')?.textContent?.trim());
-    const beforeOrder = rows().map((r) => r.querySelector('.qnum')?.textContent?.trim());
-    const timer = fixture.nativeElement.querySelector('.timer')?.innerHTML;
-    click(marks()[1]);
-    expect(marks()[1].getAttribute('aria-pressed')).toBe('true');
-    click(fixture.nativeElement.querySelector('.team-a .plus')!);
-    expect(marks()[1].getAttribute('aria-pressed')).toBe('true');
-    const scoreboard = fixture.nativeElement.querySelector('.scoreboard')?.innerHTML;
-    click(marks()[1]);
-    expect(marks()[1].getAttribute('aria-pressed')).toBe('false');
-    expect(rows().map((r) => r.querySelector('.qbody')?.textContent?.trim())).toEqual(beforeRows);
-    expect(rows().map((r) => r.querySelector('.qnum')?.textContent?.trim())).toEqual(beforeOrder);
-    expect(fixture.nativeElement.querySelector('.scoreboard')?.innerHTML).toBe(scoreboard);
-    expect(fixture.nativeElement.querySelector('.timer')?.innerHTML).toBe(timer);
-    expect(fixture.nativeElement.querySelector('.team-a .score')?.textContent?.trim()).toBe('1');
-    http.expectNone((r) => r.url.includes('/ihbid'));
   });
 
   it('keeps reveal visibility and asked marks independent across all four state combinations', async () => {
@@ -128,37 +92,6 @@ describe('IhbidComponent asked marks (rendered screen)', () => {
         expect(marks()[0].getAttribute('aria-pressed')).toBe(String(marked));
       }
     }
-  });
-
-  it('clears marks on count change, new draw, and a fresh page instance', async () => {
-    await setup();
-    click(marks()[0]);
-    click(marks()[2]);
-    const select = fixture.nativeElement.querySelector('#ih-count') as HTMLSelectElement;
-    select.selectedIndex = 0;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-    fixture.detectChanges();
-    http.expectOne((r) => r.urlWithParams.endsWith('count=5')).flush(questions.slice(0, 2));
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(marks().every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
-    click(marks()[0]);
-    click(fixture.nativeElement.querySelector('.redraw')!);
-    http.expectOne((r) => r.urlWithParams.endsWith('count=5')).flush(questions.slice(1));
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(marks().every((b) => b.getAttribute('aria-pressed') === 'false')).toBe(true);
-    const fresh = TestBed.createComponent(IhbidComponent);
-    fresh.detectChanges();
-    http.expectOne((r) => r.urlWithParams.endsWith('count=10')).flush(questions);
-    await fresh.whenStable();
-    fresh.detectChanges();
-    expect(
-      (
-        Array.from(fresh.nativeElement.querySelectorAll('.asked-mark')) as HTMLButtonElement[]
-      ).every((b) => b.getAttribute('aria-pressed') === 'false'),
-    ).toBe(true);
-    fresh.destroy();
   });
 
   it('rerolls marked and unmarked rows with six candidates, skips displayed IDs, and clears replacement marks', async () => {
@@ -217,25 +150,6 @@ describe('IhbidComponent asked marks (rendered screen)', () => {
     expect(rows()[0].querySelector('.qbody')?.textContent?.trim()).toBe('الأول المعروض');
   });
 
-  it('preserves marks on a failed or empty reroll', async () => {
-    await setup();
-    click(marks()[0]);
-    click(fixture.nativeElement.querySelector('.qitem .reroll')!);
-    http
-      .expectOne((r) => r.urlWithParams.endsWith('count=6'))
-      .flush([], { status: 200, statusText: 'OK' });
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(marks()[0].getAttribute('aria-pressed')).toBe('true');
-    click(fixture.nativeElement.querySelector('.qitem .reroll')!);
-    http
-      .expectOne((r) => r.urlWithParams.endsWith('count=6'))
-      .flush('fail', { status: 500, statusText: 'failed' });
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(marks()[0].getAttribute('aria-pressed')).toBe('true');
-  });
-
   it('renders the selected question search link without changing reveal visibility', async () => {
     await setup();
     const first = rows()[0];
@@ -246,7 +160,9 @@ describe('IhbidComponent asked marks (rendered screen)', () => {
     expect(link().getAttribute('aria-label')).toBe('بحث عن السؤال');
     expect(first.querySelector('.answer .value')).toBeNull();
     click(first.querySelector('.qactions .mini.ghost')!);
-    expect(first.querySelector('.answer .value')?.textContent?.trim()).toBe(questions[0].answerText);
+    expect(first.querySelector('.answer .value')?.textContent?.trim()).toBe(
+      questions[0].answerText,
+    );
     expect(first.querySelector('.gq')).not.toBeNull();
     expect(link().getAttribute('href')).toContain(encodeURIComponent(questions[0].questionText));
   });

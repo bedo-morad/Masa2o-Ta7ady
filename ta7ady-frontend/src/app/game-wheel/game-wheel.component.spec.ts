@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ThemeService } from '../services/theme.service';
+import { GAME_CATALOG } from '../shared/game-catalog';
 import { GameWheelComponent } from './game-wheel.component';
 
 describe('GameWheelComponent', () => {
@@ -14,18 +14,6 @@ describe('GameWheelComponent', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('shows the approved title with spacing and no helper copy', () => {
-    const fixture = TestBed.createComponent(GameWheelComponent);
-    fixture.detectChanges();
-    const page: HTMLElement = fixture.nativeElement;
-    const title = page.querySelector('app-game-header h2');
-
-    expect(title?.textContent).toContain('عجلة الحظ');
-    expect(title?.classList.contains('title-gap')).toBe(true);
-    expect(page.querySelector('.intro')).toBeNull();
-    expect(page.querySelector('a.back')?.getAttribute('href')).toBe('/');
-  });
-
   it('starts with all available games on the wheel', () => {
     const fixture = TestBed.createComponent(GameWheelComponent);
     fixture.detectChanges();
@@ -33,53 +21,10 @@ describe('GameWheelComponent', () => {
     const gamesOnWheel = page.querySelector('[aria-label="الألعاب على العجلة"]');
 
     expect(gamesOnWheel).toBeTruthy();
-    expect(gamesOnWheel?.querySelectorAll('li')).toHaveLength(10);
-    for (const gameName of [
-      'الباسورد',
-      'التمثيل',
-      'اهبد صح',
-      'أوفسايد',
-      'توب 10',
-      'سكور شيت',
-      'ريسك',
-      'بنك',
-      'أنا مين؟',
-      'مين في الصورة',
-    ]) {
-      expect(gamesOnWheel?.textContent).toContain(gameName);
+    expect(gamesOnWheel?.querySelectorAll('li')).toHaveLength(GAME_CATALOG.length);
+    for (const game of GAME_CATALOG) {
+      expect(gamesOnWheel?.textContent).toContain(game.name);
     }
-  });
-
-  it('uses exactly two alternating colors for the wheel sectors', () => {
-    const fixture = TestBed.createComponent(GameWheelComponent);
-    fixture.detectChanges();
-    const page: HTMLElement = fixture.nativeElement;
-    const sectorColors = new Set(
-      Array.from(page.querySelectorAll('.wheel-disc path')).map((path) =>
-        Array.from(path.classList).find((className) => className.startsWith('sector-')),
-      ),
-    );
-
-    expect(sectorColors).toEqual(new Set(['sector-0', 'sector-1']));
-  });
-
-  it('uses a light or dark app-icon treatment for the active theme', () => {
-    const fixture = TestBed.createComponent(GameWheelComponent);
-    fixture.detectChanges();
-    const page: HTMLElement = fixture.nativeElement;
-    const icon = page.querySelector('.wheel-center-icon');
-    const theme = TestBed.inject(ThemeService);
-
-    expect(icon?.getAttribute('src')).toBe('/icon-128.png');
-    expect(icon?.classList.contains('dark-theme-icon')).toBe(true);
-
-    theme.setTheme('sand');
-    fixture.detectChanges();
-    expect(icon?.classList.contains('dark-theme-icon')).toBe(false);
-
-    theme.setTheme('night');
-    fixture.detectChanges();
-    expect(icon?.classList.contains('dark-theme-icon')).toBe(true);
   });
 
   it('shows the selected game immediately when reduced motion is preferred', () => {

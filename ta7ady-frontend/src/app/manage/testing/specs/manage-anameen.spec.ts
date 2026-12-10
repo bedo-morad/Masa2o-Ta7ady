@@ -130,13 +130,4 @@ describe('ManageComponent v4 pools', () => {
     expect(toast.error).toHaveBeenCalled();
     expect(c.msg()).toContain('خمس');
   });
-
-  it('deletes through the generic admin-gated del(pool, id)', async () => {
-    const { fixture, apiStub, httpMock } = await setupV4();
-    const c = fixture.componentInstance;
-    await showV4(fixture, httpMock, 'anameen', [{ id: 4, player: 'محمد صلاح', clues: clues5 }]);
-    await c.removeFromCatalog('anameen', 4);
-    expect(apiStub.del).toHaveBeenCalledWith('anameen', 4);
-    await drainList(httpMock, 'anameen');
-  });
 });

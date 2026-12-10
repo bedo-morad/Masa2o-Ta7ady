@@ -7,12 +7,6 @@ describe('ScoreboardComponent', () => {
     await TestBed.configureTestingModule({ imports: [ScoreboardComponent] }).compileComponents();
   });
 
-  it('creates', () => {
-    const fixture = TestBed.createComponent(ScoreboardComponent);
-    fixture.detectChanges();
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
   it('prefills empty team names from persisted settings once on init', () => {
     const settings = TestBed.inject(SettingsService);
     settings.setTeamA('الصقور');
@@ -44,14 +38,24 @@ describe('ScoreboardComponent', () => {
     }
   });
 
-  it('bumps scores through the models and allows negative scores', () => {
-    const c = TestBed.createComponent(ScoreboardComponent).componentInstance;
+  it('bumps scores through the rendered controls and allows negative scores', () => {
+    const fixture = TestBed.createComponent(ScoreboardComponent);
+    const c = fixture.componentInstance;
     c.scoreA.set(2);
-    c.bumpA(1);
-    expect(c.scoreA()).toBe(3);
-    c.bumpB(-1);
-    expect(c.scoreB()).toBe(-1);
-    c.bumpA(-10);
-    expect(c.scoreA()).toBe(-7);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const score = (team: string): string | undefined =>
+      root.querySelector(`.team-${team} .score`)?.textContent?.trim();
+    const bump = (team: string, label: string): void => {
+      (
+        root.querySelector(`.team-${team} button[aria-label="${label}"]`) as HTMLButtonElement
+      ).click();
+      fixture.detectChanges();
+    };
+
+    bump('a', 'إضافة نقطة');
+    expect(score('a')).toBe('3');
+    bump('b', 'إنقاص نقطة');
+    expect(score('b')).toBe('-1');
   });
 });

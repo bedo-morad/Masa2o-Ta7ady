@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import {
   InstallHintComponent,
   detectInstallPlatform,
@@ -60,8 +61,6 @@ function stubInstallEvent(): void {
   Object.defineProperty(window, 'onbeforeinstallprompt', { configurable: true, value: null });
 }
 
-const flushTimers = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
-
 describe('InstallHintComponent', () => {
   beforeEach(async () => {
     Reflect.deleteProperty(window, 'matchMedia');
@@ -100,7 +99,7 @@ describe('InstallHintComponent', () => {
     expect(el.querySelector('[role="dialog"]')).toBeNull();
   });
 
-  it('moves focus into the sheet and restores it to the chip on close', async () => {
+  it('moves focus into the sheet and restores it to the chip on close', () => {
     stubMatchMedia(false);
     const fixture = TestBed.createComponent(InstallHintComponent);
     fixture.detectChanges();
@@ -108,15 +107,20 @@ describe('InstallHintComponent', () => {
     const chip = el.querySelector('.install-chip') as HTMLButtonElement;
     chip.focus();
 
-    chip.click();
-    fixture.detectChanges();
-    await flushTimers();
-    expect(document.activeElement).toBe(el.querySelector('.sheet-close'));
+    vi.useFakeTimers();
+    try {
+      chip.click();
+      fixture.detectChanges();
+      vi.runOnlyPendingTimers();
+      expect(document.activeElement).toBe(el.querySelector('.sheet-close'));
 
-    (el.querySelector('.sheet-close') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    await flushTimers();
-    expect(document.activeElement).toBe(chip);
+      (el.querySelector('.sheet-close') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      vi.runOnlyPendingTimers();
+      expect(document.activeElement).toBe(chip);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('closes the sheet on Escape', () => {

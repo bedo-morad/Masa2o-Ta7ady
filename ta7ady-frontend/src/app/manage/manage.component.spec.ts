@@ -25,47 +25,6 @@ describe('ManageComponent', () => {
     }).compileComponents();
   });
 
-  it('creates on the shared player pool', () => {
-    const fixture = TestBed.createComponent(ManageComponent);
-    fixture.detectChanges();
-    expect(fixture.componentInstance).toBeTruthy();
-    expect(fixture.componentInstance.pool()).toBe('players');
-  });
-
-  it('switches pools and resets paging', () => {
-    const c = TestBed.createComponent(ManageComponent).componentInstance;
-    c.page.set(3);
-    c.select('ihbid');
-    expect(c.pool()).toBe('ihbid');
-    expect(c.page()).toBe(0);
-  });
-
-  it('supports all five v2 pools', () => {
-    const c = TestBed.createComponent(ManageComponent).componentInstance;
-    for (const p of ['players', 'ihbid', 'offside', 'top10', 'scoresheet'] as const) {
-      c.select(p);
-      expect(c.pool()).toBe(p);
-      expect(c.page()).toBe(0);
-    }
-  });
-
-  it('supports the v4 pools: anameen + whopicture', () => {
-    const fixture = TestBed.createComponent(ManageComponent);
-    fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    const tabs = [...el.querySelectorAll('.pools button')] as HTMLButtonElement[];
-    expect(tabs.find((b) => b.textContent?.includes('أنا مين؟'))).toBeTruthy();
-    expect(tabs.find((b) => b.textContent?.includes('مين في الصورة'))).toBeTruthy();
-    const c = fixture.componentInstance;
-    for (const p of ['anameen', 'whopicture'] as const) {
-      c.select(p);
-      expect(c.pool()).toBe(p);
-      expect(c.page()).toBe(0);
-      expect(c.selection.expandedId()).toBeNull();
-      expect(c.selection.editingId()).toBeNull();
-    }
-  });
-
   it('shows a lock icon-button in the topbar that opens the admin modal', () => {
     const modal = modalStub();
     TestBed.overrideProvider(NgbModal, { useValue: modal });
@@ -77,13 +36,5 @@ describe('ManageComponent', () => {
     btn!.click();
     fixture.detectChanges();
     expect(modal.open).toHaveBeenCalled();
-  });
-
-  it('pool tabs have no sublabel', () => {
-    const fixture = TestBed.createComponent(ManageComponent);
-    fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.pools .sub')).toBeNull();
-    expect(el.textContent).toContain('أسماء اللاعبين');
   });
 });

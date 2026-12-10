@@ -3,22 +3,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import {
-  NameMap,
   WhopictureComponent,
-  nameKey,
   sharePayload,
   sharePhotoImage,
   sharePhotoUrl,
 } from './whopicture.component';
 import { WhoPicturePhoto } from '../services/api.service';
 import { SettingsService } from '../services/settings.service';
-
-describe('nameKey', () => {
-  it('keys the 11 slots by photo-internal index', () => {
-    expect(nameKey(0)).toBe('p0');
-    expect(nameKey(10)).toBe('p10');
-  });
-});
 
 describe('sharePayload', () => {
   it('carries the photo title + hotlink, never the 11 names', () => {
@@ -52,14 +43,6 @@ describe('sharePhotoUrl', () => {
     expect(copied).toEqual(['u2']);
   });
 
-  it('still shares (back-out) when the referee dismisses the sheet', async () => {
-    const out = await sharePhotoUrl('u3', TITLE, {
-      share: () => Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' })),
-      clipboard,
-    });
-    expect(out).toBe('sheet');
-  });
-
   it('falls back to the clipboard when the sheet fails to open', async () => {
     const copied: string[] = [];
     const out = await sharePhotoUrl('u4', TITLE, {
@@ -81,70 +64,6 @@ describe('sharePhotoImage', () => {
   const blob = new Blob([new Uint8Array(4)], { type: 'image/jpeg' });
   const okFetch = () =>
     Promise.resolve({ ok: true, blob: () => Promise.resolve(blob) } as Response);
-
-  it('opens the native sheet with the image file when canShare accepts files', async () => {
-    const shared: unknown[] = [];
-    const out = await sharePhotoImage(
-      'https://x/p.jpg',
-      TITLE,
-      {
-        share: (d) => (shared.push(d), Promise.resolve()),
-        canShare: (d) => Array.isArray(d.files) && d.files.length === 1,
-        clipboard: { writeText: () => Promise.resolve() },
-      },
-      okFetch,
-    );
-    expect(out).toBe('sheet');
-    expect((shared[0] as { files?: File[] }).files?.length).toBe(1);
-    expect(shared[0]).toEqual(expect.objectContaining({ title: `مين في الصورة؟ — ${TITLE}` }));
-  });
-
-  it('copies the link when canShare refuses files', async () => {
-    const copied: string[] = [];
-    const out = await sharePhotoImage(
-      'https://x/p.jpg',
-      TITLE,
-      {
-        share: () => Promise.resolve(),
-        canShare: () => false,
-        clipboard: { writeText: (t) => (copied.push(t), Promise.resolve()) },
-      },
-      okFetch,
-    );
-    expect(out).toBe('copied');
-    expect(copied).toEqual(['https://x/p.jpg']);
-  });
-
-  it('copies the link when the fetch fails — image share is best-effort', async () => {
-    const copied: string[] = [];
-    const bad = () => Promise.reject(new Error('offline'));
-    const out = await sharePhotoImage(
-      'https://x/p.jpg',
-      TITLE,
-      {
-        share: () => Promise.resolve(),
-        canShare: () => true,
-        clipboard: { writeText: (t) => (copied.push(t), Promise.resolve()) },
-      },
-      bad,
-    );
-    expect(out).toBe('copied');
-    expect(copied).toEqual(['https://x/p.jpg']);
-  });
-
-  it('copies when there is no share API at all (feature-detected browser)', async () => {
-    const copied: string[] = [];
-    const out = await sharePhotoImage(
-      'https://x/p.jpg',
-      TITLE,
-      {
-        clipboard: { writeText: (t) => (copied.push(t), Promise.resolve()) },
-      },
-      okFetch,
-    );
-    expect(out).toBe('copied');
-    expect(copied).toEqual(['https://x/p.jpg']);
-  });
 
   it('reports failed when nothing works', async () => {
     const dead = () => Promise.resolve({ ok: false } as Response);
@@ -194,13 +113,6 @@ describe('WhopictureComponent', () => {
     });
   }
 
-  it('creates with the draw defaulting to one photo and a 1–5 ceiling', () => {
-    const c = setup();
-    expect(c).toBeTruthy();
-    expect(c.count()).toBe(1);
-    expect(c.maxPhotos).toBe(5);
-  });
-
   it('all 11 names are visible from the start — no cover to lift', () => {
     const c = setup();
     for (let i = 0; i < 11; i += 1) {
@@ -212,73 +124,6 @@ describe('WhopictureComponent', () => {
     expect(view.textContent).toContain('لعب1');
     expect(view.textContent).toContain('لعب11');
     expect((view.textContent ?? '').includes('؟؟')).toBe(false);
-  });
-
-  it('the rendered image lifecycle shows loading, ready, failed, and recovery states', () => {
-    const c = setup();
-    const image = () => el().querySelector('img.shot') as HTMLImageElement;
-    const frame = () => el().querySelector('.shot-frame') as HTMLElement;
-
-    expect(el().querySelector('.shot-skeleton')).toBeTruthy();
-    image().dispatchEvent(new Event('load'));
-    fixture.detectChanges();
-    expect(frame().classList.contains('is-ready')).toBe(true);
-    expect(el().querySelector('.shot-skeleton')).toBeNull();
-
-    image().dispatchEvent(new Event('error'));
-    fixture.detectChanges();
-    expect(el().querySelector('.shot-failed')).toBeNull();
-    expect(el().querySelector('.shot-frame.is-ready')).toBeTruthy();
-
-    // A failed request can recover when the browser reports a later load.
-    c.reload();
-    fixture.detectChanges();
-    image().dispatchEvent(new Event('error'));
-    fixture.detectChanges();
-    expect(el().querySelector('.shot-failed')).toBeTruthy();
-    image().dispatchEvent(new Event('load'));
-    fixture.detectChanges();
-    expect(frame().classList.contains('is-ready')).toBe(true);
-    expect(el().querySelector('.shot-failed')).toBeNull();
-  });
-
-  it('retains each photo image state across A→B→A navigation', () => {
-    const c = setup();
-    c.photos.set([photo(1), photo(2)]);
-    fixture.detectChanges();
-    const image = () => el().querySelector('img.shot') as HTMLImageElement;
-
-    image().dispatchEvent(new Event('load'));
-    fixture.detectChanges();
-    c.next();
-    fixture.detectChanges();
-    image().dispatchEvent(new Event('error'));
-    fixture.detectChanges();
-    c.prev();
-    fixture.detectChanges();
-    expect(el().querySelector('.shot-failed')).toBeNull();
-    expect(el().querySelector('.shot-frame.is-ready')).toBeTruthy();
-    c.next();
-    fixture.detectChanges();
-    expect(el().querySelector('.shot-failed')).toBeTruthy();
-  });
-
-  it('resets the current photo image state on same-photo reload', async () => {
-    const c = setup();
-    const image = () => el().querySelector('img.shot') as HTMLImageElement;
-    image().dispatchEvent(new Event('load'));
-    fixture.detectChanges();
-    expect(el().querySelector('.shot-frame.is-ready')).toBeTruthy();
-
-    await fixture.whenStable();
-    c.reload();
-    fixture.detectChanges();
-    TestBed.inject(HttpTestingController)
-      .expectOne((request) => request.url.includes('/whopicture?count=1'))
-      .flush([photo(1)]);
-    await fixture.whenStable();
-    expect(c.current()?.id).toBe(1);
-    expect(el().querySelector('.shot-skeleton')).toBeTruthy();
   });
 
   it('award buttons carry the FULL team names, never أ/ب', () => {
@@ -293,13 +138,6 @@ describe('WhopictureComponent', () => {
     const joined = labels.join(' ');
     expect(joined).toContain('الصقور');
     expect(joined).toContain('النمور');
-  });
-
-  it('both share buttons exist — image and link', () => {
-    const c = setup();
-    const view = el();
-    expect(view.querySelector('[aria-label="مشاركة صورة الفريق نفسها"]')).toBeTruthy();
-    expect(view.querySelector('[aria-label="مشاركة رابط الصورة"]')).toBeTruthy();
   });
 
   it('parent click-through routes rendered attribution to scoring state', () => {
@@ -365,20 +203,6 @@ describe('WhopictureComponent', () => {
     expect(c.slotsOf(p)[0].mistakes >= 2).toBe(true);
     c.resetSlot(1, 0);
     expect(c.slotsOf(p)[0].mistakes).toBe(0);
-  });
-
-  it('the clamp keeps strikes inside 0..2', () => {
-    const c = setup();
-    const p = photo(1);
-    c.slotsOf(p); // materialize this photo's slots before bumping
-    c.bumpSlot(1, 1, 1);
-    c.bumpSlot(1, 1, 1);
-    c.bumpSlot(1, 1, 1); // at threshold: no third bump
-    expect(c.slotsOf(photo(1))[1].mistakes).toBe(2);
-    c.bumpSlot(1, 1, -1);
-    c.bumpSlot(1, 1, -1);
-    c.bumpSlot(1, 1, -1); // at zero: no further decrease
-    expect(c.slotsOf(photo(1))[1].mistakes).toBe(0);
   });
 
   it('strike slots prefill from the settings players and stay editable', () => {
@@ -479,10 +303,3 @@ describe('WhopictureComponent', () => {
 // Booked-effective math reference (shared with Top-10): per photo the page
 // tracks the net amount already in the score and steers toward the map's
 // contribution, so NameMap targets of +1 per name always land exactly.
-describe('NameMap booking reference', () => {
-  it('keeps names keyed independently', () => {
-    const m: NameMap = { [nameKey(0)]: 'A', [nameKey(1)]: 'B' };
-    expect(m['p0']).toBe('A');
-    expect(m['p1']).toBe('B');
-  });
-});

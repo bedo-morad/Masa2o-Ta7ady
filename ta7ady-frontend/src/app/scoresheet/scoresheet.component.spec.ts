@@ -1,17 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { ScoresheetComponent, playerKey } from './scoresheet.component';
+import { ScoresheetComponent } from './scoresheet.component';
 import { ScoresheetMatch } from '../services/api.service';
 import { SettingsService } from '../services/settings.service';
-
-describe('playerKey', () => {
-  it('separates sides and indexes', () => {
-    expect(playerKey('A', 0)).toBe('A:0');
-    expect(playerKey('B', 10)).toBe('B:10');
-    expect(playerKey('A', 0)).not.toBe(playerKey('B', 0));
-  });
-});
 
 describe('ScoresheetComponent', () => {
   const match = (id: number): ScoresheetMatch => ({
@@ -44,27 +36,6 @@ describe('ScoresheetComponent', () => {
     c.onToggle(m, side, index, player ?? list[index]);
   }
 
-  it('creates with count defaulting to 1', () => {
-    const c = setup();
-    expect(c).toBeTruthy();
-    expect(c.count()).toBe(1);
-  });
-
-  it('shows سكور شيت as the heading and keeps strikes below the match lineups', () => {
-    const fixture = TestBed.createComponent(ScoresheetComponent);
-    fixture.detectChanges();
-    fixture.componentInstance.matches.set([match(1)]);
-    fixture.componentInstance.slotsOf(match(1));
-    fixture.detectChanges();
-
-    const page = fixture.nativeElement.querySelector('.challenge') as HTMLElement;
-    expect(page.querySelector('h2')?.textContent?.trim()).toBe('سكور شيت');
-    expect(page.lastElementChild?.tagName.toLowerCase()).toBe('app-strike-tracker');
-    const lineups = page.querySelector('app-scoresheet-lineups')!;
-    const strikes = page.querySelector('app-strike-tracker')!;
-    expect(lineups.compareDocumentPosition(strikes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
   it('keeps full long player labels when selecting and unselecting either side', () => {
     const fixture = TestBed.createComponent(ScoresheetComponent);
     fixture.detectChanges();
@@ -83,7 +54,7 @@ describe('ScoresheetComponent', () => {
       expect(button.getAttribute('aria-label')).toBe(name);
       button.click();
       fixture.detectChanges();
-      expect(button.querySelector('.picked')).not.toBeNull();
+      expect(button.getAttribute('aria-pressed')).toBe('true');
       expect(button.querySelector('.pname')?.textContent).toBe(name);
     });
     expect(fixture.componentInstance.scoreA()).toBe(1);

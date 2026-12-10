@@ -90,7 +90,9 @@ describe('Manage access modal', () => {
     fixture.detectChanges();
     expect(api.lock).toHaveBeenCalledOnce();
     expect(document.querySelector('.admin-popup')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.lock-btn')?.classList.contains('on')).toBe(false);
+    expect(fixture.nativeElement.querySelector('.lock-btn')?.getAttribute('aria-label')).toBe(
+      'فتح وضع الإدارة',
+    );
     expect(fixture.nativeElement.querySelector('.notice')?.textContent).toBe(
       'تم قفل وضع الإدارة — أُخفيت أزرار التعديل والحذف.',
     );

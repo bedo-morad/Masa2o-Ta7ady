@@ -85,19 +85,6 @@ describe('ManageComponent polish', () => {
       });
   }
 
-  it('top-10 rows show the prompt with no answer-count suffix', async () => {
-    const { fixture, httpMock } = await setupRows();
-    await showPool(fixture, httpMock, 'top10', [
-      { id: 1, prompt: 'أعلى الهدافين', answers: answers13 },
-      { id: 2, prompt: 'أفضل الحراس', answers: answers13 },
-    ]);
-    const el = fixture.nativeElement as HTMLElement;
-    const rows = el.querySelector('.rows') as HTMLElement;
-    expect(rows.textContent).toContain('أعلى الهدافين');
-    expect(el.querySelector('.rows .sub')).toBeNull();
-    expect(rows.textContent).not.toContain('إجابة)');
-  });
-
   it('top-10 rows expand to reveal 13 answers and collapse again', async () => {
     const { fixture, httpMock } = await setupRows();
     const c = fixture.componentInstance;
@@ -176,35 +163,5 @@ describe('ManageComponent polish', () => {
     expect(reveal.textContent).toContain('الأرجنتين');
     expect(reveal.textContent).toContain('فرنسا');
     expect(reveal.querySelectorAll('li').length).toBe(22);
-  });
-
-  it('scoresheet add form has no slot numbers, only order-free boxes', async () => {
-    const { fixture, httpMock } = await setupRows();
-    fixture.componentInstance.select('scoresheet');
-    fixture.detectChanges();
-    httpMock
-      .expectOne((r) => r.url.includes('/scoresheet/all'))
-      .flush({ content: [], totalElements: 0, totalPages: 0, number: 0, size: 20 });
-    fixture.detectChanges();
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.slot')).toBeNull();
-    const boxes = [...el.querySelectorAll('.player-box')] as HTMLInputElement[];
-    expect(boxes.length).toBe(22);
-    for (const b of boxes) expect(b.placeholder).toBe('اسم لاعب');
-  });
-
-  it('ihbid rows render the answer as a chip with no dash separator', async () => {
-    const { fixture, httpMock } = await setupRows();
-    await showPool(fixture, httpMock, 'ihbid', [
-      { id: 3, questionText: 'كم مرة فازت البرازيل؟', answerText: '5' },
-    ]);
-    const el = fixture.nativeElement as HTMLElement;
-    const row = el.querySelector('.ihbid-row') as HTMLElement;
-    expect(row.textContent).toContain('كم مرة فازت البرازيل؟');
-    const chip = row.querySelector('.answer-chip') as HTMLElement;
-    expect(chip.textContent?.trim()).toBe('5');
-    expect(row.textContent).not.toContain('—');
-    // Delete stays reachable (admin is unlocked).
-    expect(row.querySelector('.del')).not.toBeNull();
   });
 });

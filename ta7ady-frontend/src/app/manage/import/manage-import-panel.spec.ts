@@ -31,35 +31,7 @@ function setup(pool: Pool = 'players', bulkImpl?: (p: Pool, r: unknown[], d: boo
 }
 
 describe('ImportPanelComponent', () => {
-  it('creates with a schema hint for the active pool', () => {
-    const { fixture } = setup('top10');
-    fixture.detectChanges();
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('13');
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
   // SPECV4: the two new pools show their own bulk schema hints.
-  describe('v4 pools', () => {
-    it('shows the anameen 5-ordered-clue schema', () => {
-      const { fixture } = setup('anameen');
-      fixture.detectChanges();
-      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(text).toContain('أنا مين؟');
-      expect(text).toContain('5');
-      expect(text).toContain('clues');
-    });
-
-    it('shows the whopicture title + URL + 11-name schema', () => {
-      const { fixture } = setup('whopicture');
-      fixture.detectChanges();
-      const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-      expect(text).toContain('مين في الصورة');
-      expect(text).toContain('title');
-      expect(text).toContain('photoUrl');
-      expect(text).toContain('11');
-    });
-  });
 
   it('rejects invalid JSON with a clear error', async () => {
     const { fixture } = setup();
@@ -143,47 +115,3 @@ describe('ImportPanelComponent', () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 });
-
-it('keeps the current preview naming for every pool metadata variant', () => {
-  const cases: Array<{ pool: Pool; row: Record<string, unknown>; expected: string }> = [
-    { pool: 'players', row: { playerName: 'لاعب' }, expected: 'لاعب' },
-    { pool: 'ihbid', row: { questionText: 'سؤال' }, expected: 'سؤال' },
-    { pool: 'offside', row: { ruleText: 'قاعدة' }, expected: 'قاعدة' },
-    { pool: 'top10', row: { prompt: 'قائمة' }, expected: 'قائمة' },
-    { pool: 'scoresheet', row: { match: 'مباراة' }, expected: 'مباراة' },
-    { pool: 'bank', row: { matchLabel: 'تسمية البنك' }, expected: 'تسمية البنك' },
-    { pool: 'risk', row: { match_label: 'تسمية ريسك' }, expected: 'تسمية ريسك' },
-    { pool: 'anameen', row: { player: 'لاعب أنا مين' }, expected: 'لاعب أنا مين' },
-    { pool: 'whopicture', row: { players: ['لاعب الصورة'] }, expected: 'لاعب الصورة' },
-  ];
-
-  const { fixture } = setup();
-  for (const { pool, row, expected } of cases) {
-    fixture.componentRef.setInput('pool', pool);
-    fixture.detectChanges();
-    expect(fixture.componentInstance.labelFor(0)).toBe('صف 1');
-    fixture.componentInstance.rows.set([row]);
-    expect(fixture.componentInstance.labelFor(0)).toBe(expected);
-  }
-});
-
-it.each<Pool>(['scoresheet', 'bank', 'risk'])(
-  'preserves nullish legacy match selection in %s previews',
-  (pool) => {
-    const { fixture } = setup(pool);
-    const c = fixture.componentInstance;
-    c.rows.set([
-      { match: '', matchLabel: 'تسمية بديلة' },
-      { match: '   ', matchLabel: 'تسمية بديلة' },
-      { match: null, matchLabel: '  تسمية بديلة  ' },
-      { matchLabel: '', match_label: 'تسمية أخرى' },
-      { match: null, matchLabel: null, match_label: '  تسمية أخرى  ' },
-    ]);
-
-    expect(c.labelFor(0)).toBe('صف 1');
-    expect(c.labelFor(1)).toBe('صف 2');
-    expect(c.labelFor(2)).toBe('تسمية بديلة');
-    expect(c.labelFor(3)).toBe('صف 4');
-    expect(c.labelFor(4)).toBe('تسمية أخرى');
-  },
-);

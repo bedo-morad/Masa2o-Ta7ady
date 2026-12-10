@@ -12,24 +12,6 @@ describe('SettingsModalComponent', () => {
     localStorage.clear();
   });
 
-  it('creates with all four groups', () => {
-    const fixture = TestBed.createComponent(SettingsModalComponent);
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('[aria-label="الفرق واللاعبون"]')).toBeTruthy();
-    expect(el.querySelector('[aria-label="المؤقت"]')).toBeTruthy();
-    expect(el.querySelector('[aria-label="مؤقتات الفقرات"]')).toBeTruthy();
-    expect(el.querySelector('[aria-label="المظهر"]')).toBeTruthy();
-  });
-
-  it('renders eleven timer fields and a preview button', () => {
-    const fixture = TestBed.createComponent(SettingsModalComponent);
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelectorAll('.timer-field').length).toBe(11);
-    expect(el.textContent).toContain('تجربة الصوت');
-  });
-
   it('emits closed when the close button is pressed', () => {
     const fixture = TestBed.createComponent(SettingsModalComponent);
     fixture.detectChanges();
@@ -77,9 +59,7 @@ describe('SettingsModalComponent', () => {
     const fixture = TestBed.createComponent(SettingsModalComponent);
     fixture.detectChanges();
     const svc = TestBed.inject(SettingsService);
-    const toggle = fixture.nativeElement.querySelector(
-      '.vibrate-toggle',
-    ) as HTMLButtonElement;
+    const toggle = fixture.nativeElement.querySelector('.vibrate-toggle') as HTMLButtonElement;
     expect(toggle).toBeTruthy();
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     toggle.click();

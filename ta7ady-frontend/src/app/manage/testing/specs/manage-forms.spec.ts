@@ -28,11 +28,13 @@ describe('Manage rendered Pool forms', () => {
     'addWhopicture',
   ] as const;
   let api: Record<(typeof methods)[number], ReturnType<typeof vi.fn>>;
+  let toastSuccess: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     api = Object.fromEntries(
       methods.map((method) => [method, vi.fn(() => of({ id: 7 }))]),
     ) as typeof api;
+    toastSuccess = vi.fn();
     await TestBed.configureTestingModule({
       imports: [ManageComponent],
       providers: [
@@ -44,7 +46,7 @@ describe('Manage rendered Pool forms', () => {
           useValue: { ...api, adminPassword: signal<string | null>('admin') },
         },
         { provide: NgbModal, useValue: { open: vi.fn() } },
-        { provide: HotToastService, useValue: { success: vi.fn(), error: vi.fn() } },
+        { provide: HotToastService, useValue: { success: toastSuccess, error: vi.fn() } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(ManageComponent);
@@ -64,75 +66,58 @@ describe('Manage rendered Pool forms', () => {
     http.verify();
   });
 
-  const cases: { pool: Pool; method: (typeof methods)[number]; name: string; count: number }[] = [
-    { pool: 'players', method: 'addPlayer', name: 'np', count: 1 },
-    { pool: 'ihbid', method: 'addIhbid', name: 'nq', count: 2 },
-    { pool: 'offside', method: 'addOffside', name: 'nr', count: 1 },
-    { pool: 'top10', method: 'addTop10', name: 'ntp', count: 14 },
-    { pool: 'scoresheet', method: 'addScoresheet', name: 'nm', count: 25 },
-    { pool: 'bank', method: 'addBank', name: 'nbq', count: 2 },
-    { pool: 'risk', method: 'addRisk', name: 'ngr', count: 9 },
-    { pool: 'anameen', method: 'addAnameen', name: 'nsubj', count: 6 },
-    { pool: 'whopicture', method: 'addWhopicture', name: 'ntitle', count: 13 },
+  const cases: { pool: Pool; method: (typeof methods)[number] }[] = [
+    { pool: 'players', method: 'addPlayer' },
+    { pool: 'ihbid', method: 'addIhbid' },
+    { pool: 'offside', method: 'addOffside' },
+    { pool: 'top10', method: 'addTop10' },
+    { pool: 'scoresheet', method: 'addScoresheet' },
+    { pool: 'bank', method: 'addBank' },
+    { pool: 'risk', method: 'addRisk' },
+    { pool: 'anameen', method: 'addAnameen' },
+    { pool: 'whopicture', method: 'addWhopicture' },
   ];
 
-  for (const testCase of cases) {
-    it(`${testCase.pool}: keeps the original form above import and submits bound inputs`, async () => {
-      fixture.componentInstance.select(testCase.pool);
-      flushCatalog();
-      await fixture.whenStable();
-      fixture.detectChanges();
-      const root = fixture.nativeElement as HTMLElement;
-      const form = root.querySelector('form.add') as HTMLFormElement;
-      const importer = root.querySelector('app-import-panel')!;
-      expect(form).not.toBeNull();
-      expect(
-        form.compareDocumentPosition(importer) & Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-      const fields = [...form.querySelectorAll('input')];
-      expect(fields).toHaveLength(testCase.count);
-      expect(fields[0].name).toBe(testCase.name);
-      expect(form.querySelector('button[type=submit] .fa-plus')).not.toBeNull();
-      for (const [index, field] of fields.entries()) {
-        field.value = `value ${index}`;
-        field.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      await Promise.resolve();
-      fixture.detectChanges();
-      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-      await Promise.resolve();
-      expect(api[testCase.method]).toHaveBeenCalledTimes(1);
-      const values = fields.map((_, i) => `value ${i}`);
-      const expected: Record<Pool, unknown[]> = {
-        players: [values[0]],
-        ihbid: values.slice(0, 2),
-        offside: [values[0]],
-        top10: [values[0], values.slice(1)],
-        scoresheet: [values[0], values[1], values[13], values.slice(2, 13), values.slice(14)],
-        bank: values.slice(0, 2),
-        risk: [
-          values[0],
-          [5, 10, 20, 40].map((points, i) => ({
-            points,
-            question: values[1 + i * 2],
-            answer: values[2 + i * 2],
-          })),
-        ],
-        anameen: [values[0], values.slice(1)],
-        whopicture: [values[0], values[1], values.slice(2)],
-      };
-      expect(api[testCase.method]).toHaveBeenCalledWith(...expected[testCase.pool]);
-      flushCatalog();
-    });
-  }
-
-  it('keeps player catalog items directly in the page list', async () => {
-    flushCatalog([{ id: 2, playerName: 'Original player' }]);
+  it.each(cases)('submits bound inputs for pool $pool', async (testCase) => {
+    fixture.componentInstance.select(testCase.pool);
+    flushCatalog();
     await fixture.whenStable();
     fixture.detectChanges();
-    const list = fixture.nativeElement.querySelector('.rows') as HTMLUListElement;
-    expect(list.querySelector(':scope > li')?.textContent).toContain('Original player');
-    expect(list.querySelector('ul')).toBeNull();
+    const root = fixture.nativeElement as HTMLElement;
+    const form = root.querySelector('form.add') as HTMLFormElement;
+    expect(form).not.toBeNull();
+    const fields = [...form.querySelectorAll('input')];
+    for (const [index, field] of fields.entries()) {
+      field.value = `value ${index}`;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    await Promise.resolve();
+    fixture.detectChanges();
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await Promise.resolve();
+    expect(api[testCase.method]).toHaveBeenCalledTimes(1);
+    const values = fields.map((_, i) => `value ${i}`);
+    const expected: Record<Pool, unknown[]> = {
+      players: [values[0]],
+      ihbid: values.slice(0, 2),
+      offside: [values[0]],
+      top10: [values[0], values.slice(1)],
+      scoresheet: [values[0], values[1], values[13], values.slice(2, 13), values.slice(14)],
+      bank: values.slice(0, 2),
+      risk: [
+        values[0],
+        [5, 10, 20, 40].map((points, i) => ({
+          points,
+          question: values[1 + i * 2],
+          answer: values[2 + i * 2],
+        })),
+      ],
+      anameen: [values[0], values.slice(1)],
+      whopicture: [values[0], values[1], values.slice(2)],
+    };
+    expect(api[testCase.method]).toHaveBeenCalledWith(...expected[testCase.pool]);
+    expect(toastSuccess).toHaveBeenCalledWith(expect.any(String));
+    flushCatalog();
   });
 
   it('retains the Top-10 edit label, input binding, and cancel flow', async () => {

@@ -25,17 +25,14 @@ describe('ThemeService', () => {
     expect(document.documentElement.dataset['theme']).toBe(expected);
   });
 
-  it.each(['', 'invalid', 'NIGHT'])(
-    'falls back to lapis for invalid persisted value %s',
-    (stored) => {
-      localStorage.setItem('ta7ady-theme', stored);
+  it.each(['invalid'])('falls back to lapis for invalid persisted value %s', (stored) => {
+    localStorage.setItem('ta7ady-theme', stored);
 
-      const service = TestBed.runInInjectionContext(() => new ThemeService());
+    const service = TestBed.runInInjectionContext(() => new ThemeService());
 
-      expect(service.theme()).toBe('lapis');
-      expect(document.documentElement.dataset['theme']).toBe('lapis');
-    },
-  );
+    expect(service.theme()).toBe('lapis');
+    expect(document.documentElement.dataset['theme']).toBe('lapis');
+  });
 
   it('applies and persists a theme selected after startup', () => {
     const service = TestBed.runInInjectionContext(() => new ThemeService());

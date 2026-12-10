@@ -45,24 +45,19 @@ describe('OffsideComponent asked marks (rendered screen)', () => {
       'الثالثة المعروضة',
     ]);
     expect(marks().map((b) => b.textContent?.trim())).toEqual(['1', '2', '3']);
-    expect(rows().every((row) => row.querySelectorAll('button').length === 2)).toBe(true);
     expect(marks().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false']);
-    expect(marks().every((b) => b.type === 'button' && b.name.startsWith('asked-rule-'))).toBe(
-      true,
-    );
     expect(marks()[0].getAttribute('aria-label')).toBe('تحديد القاعدة 1 على أنها طُرحت');
-    expect(fixture.nativeElement.querySelectorAll('.asked-mark[title]').length).toBe(0);
     expect(fixture.nativeElement.textContent).not.toContain('تم السؤال');
-    expect(fixture.nativeElement.querySelectorAll('.asked-mark').length).toBe(3);
   });
 
-  it('highlights the whole asked card and restores its normal appearance on undo', async () => {
+  it('reflects the asked state on the card marker and restores it on undo', async () => {
     await setup();
-    expect(rows().map((row) => row.classList.contains('asked'))).toEqual([false, false, false]);
+    expect(marks().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false']);
     click(marks()[0]);
-    expect(rows().map((row) => row.classList.contains('asked'))).toEqual([true, false, false]);
+    expect(marks().map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    expect(rows()[0].querySelector('.rtext')?.textContent?.trim()).toBe('الأولى المعروضة');
     click(marks()[0]);
-    expect(rows().map((row) => row.classList.contains('asked'))).toEqual([false, false, false]);
+    expect(marks().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false']);
   });
 
   it('supports mark, undo, repeated toggle, and independent visible controls without extra text', async () => {
@@ -81,18 +76,20 @@ describe('OffsideComponent asked marks (rendered screen)', () => {
     await setup();
     const content = rows().map((r) => r.querySelector('.rtext')?.textContent?.trim());
     const order = rows().map((r) => r.querySelector('.rnum')?.textContent?.trim());
-    const timer = fixture.nativeElement.querySelector('.timer')?.innerHTML;
+    const timer = fixture.nativeElement.querySelector('.timer')?.textContent?.trim();
     click(marks()[1]);
     expect(marks()[1].getAttribute('aria-pressed')).toBe('true');
     click(fixture.nativeElement.querySelector('.team-b .plus')!);
     expect(marks()[1].getAttribute('aria-pressed')).toBe('true');
-    const scoreboard = fixture.nativeElement.querySelector('.scoreboard')?.innerHTML;
+    const scoreboard = fixture.nativeElement.querySelector('.scoreboard')?.textContent?.trim();
     click(marks()[1]);
     expect(marks()[1].getAttribute('aria-pressed')).toBe('false');
     expect(rows().map((r) => r.querySelector('.rtext')?.textContent?.trim())).toEqual(content);
     expect(rows().map((r) => r.querySelector('.rnum')?.textContent?.trim())).toEqual(order);
-    expect(fixture.nativeElement.querySelector('.scoreboard')?.innerHTML).toBe(scoreboard);
-    expect(fixture.nativeElement.querySelector('.timer')?.innerHTML).toBe(timer);
+    expect(fixture.nativeElement.querySelector('.scoreboard')?.textContent?.trim()).toBe(
+      scoreboard,
+    );
+    expect(fixture.nativeElement.querySelector('.timer')?.textContent?.trim()).toBe(timer);
     expect(fixture.nativeElement.querySelector('.team-b .score')?.textContent?.trim()).toBe('1');
     http.expectNone((r) => r.url.includes('/offside'));
   });

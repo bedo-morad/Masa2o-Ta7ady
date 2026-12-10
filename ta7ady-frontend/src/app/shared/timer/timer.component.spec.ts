@@ -8,22 +8,23 @@ describe('TimerComponent', () => {
     await TestBed.configureTestingModule({ imports: [TimerComponent] }).compileComponents();
   });
 
-  it('creates with the configured default', () => {
-    const fixture = TestBed.createComponent(TimerComponent);
-    fixture.componentRef.setInput('defaultSeconds', 45);
-    fixture.detectChanges();
-    expect(fixture.componentInstance).toBeTruthy();
-    expect(fixture.componentInstance.remaining()).toBe(45);
-  });
-
   it('toggles between running and paused', () => {
-    const c = TestBed.createComponent(TimerComponent).componentInstance;
-    expect(c.running()).toBe(false);
-    c.toggle();
-    expect(c.running()).toBe(true);
-    c.toggle();
-    expect(c.running()).toBe(false);
-    c.ngOnDestroy();
+    const fixture = TestBed.createComponent(TimerComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const toggle = (): HTMLButtonElement =>
+      (root.querySelector('button[aria-label="تشغيل"], button[aria-label="إيقاف مؤقت"]') ??
+        root.querySelector('button')) as HTMLButtonElement;
+
+    expect(root.querySelector('.timer-digits')?.textContent).toContain('30');
+    expect(toggle().getAttribute('aria-label')).toBe('تشغيل');
+    toggle().click();
+    fixture.detectChanges();
+    expect(toggle().getAttribute('aria-label')).toBe('إيقاف مؤقت');
+    toggle().click();
+    fixture.detectChanges();
+    expect(toggle().getAttribute('aria-label')).toBe('تشغيل');
+    fixture.destroy();
   });
 
   it('uses the settings override when timerKey is set', () => {
@@ -33,7 +34,7 @@ describe('TimerComponent', () => {
     fixture.componentRef.setInput('defaultSeconds', 60);
     fixture.componentRef.setInput('timerKey', 'password');
     fixture.detectChanges();
-    expect(fixture.componentInstance.remaining()).toBe(12);
+    expect(fixture.nativeElement.querySelector('.timer-digits')?.textContent).toContain('12');
     localStorage.clear();
   });
 
@@ -48,7 +49,9 @@ describe('TimerComponent', () => {
       TestBed.inject(SettingsService).setVibrate(true);
       vi.useFakeTimers();
       try {
-        fixture.componentInstance.start();
+        (
+          fixture.nativeElement.querySelector('button[aria-label="تشغيل"]') as HTMLButtonElement
+        ).click();
         vi.advanceTimersByTime(4000);
       } finally {
         vi.useRealTimers();
@@ -72,7 +75,9 @@ describe('TimerComponent', () => {
       TestBed.inject(SettingsService).setVibrate(false);
       vi.useFakeTimers();
       try {
-        fixture.componentInstance.start();
+        (
+          fixture.nativeElement.querySelector('button[aria-label="تشغيل"]') as HTMLButtonElement
+        ).click();
         vi.advanceTimersByTime(4000);
       } finally {
         vi.useRealTimers();

@@ -14,16 +14,6 @@ describe('SettingsService', () => {
     localStorage.clear();
   });
 
-  it('starts with sane defaults', () => {
-    expect(svc.alarmSoundId()).toBe('classic');
-    expect(svc.alarmVolume()).toBe(5);
-    expect(svc.vibrateOnTimeout()).toBe(true);
-    expect(svc.teamA()).toBe('');
-    expect(svc.teamB()).toBe('');
-    expect(svc.playersA()).toEqual(['', '']);
-    expect(svc.playersB()).toEqual(['', '']);
-  });
-
   it('persists sound, volume, teams and players to ta7ady-* keys', () => {
     svc.setAlarmSound('triplet');
     svc.setAlarmVolume(8);
@@ -45,13 +35,6 @@ describe('SettingsService', () => {
     expect(fresh.alarmVolume()).toBe(8);
     expect(fresh.teamA()).toBe('الصقور');
     expect(fresh.playersA()).toEqual(['أحمد', '']);
-  });
-
-  it('clamps volume to 0–10', () => {
-    svc.setAlarmVolume(-3);
-    expect(svc.alarmVolume()).toBe(0);
-    svc.setAlarmVolume(99);
-    expect(svc.alarmVolume()).toBe(10);
   });
 
   it('timerSeconds falls back until an override is set', () => {

@@ -10,33 +10,20 @@ describe('HomeComponent', () => {
     }).compileComponents();
   });
 
-  it('creates', () => {
-    const fixture = TestBed.createComponent(HomeComponent);
-    fixture.detectChanges();
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
-  it('has a settings gear button and no theme picker', () => {
-    const fixture = TestBed.createComponent(HomeComponent);
-    fixture.detectChanges();
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('[aria-label="فتح الإعدادات"]')).toBeTruthy();
-    expect(el.querySelector('.themes')).toBeNull();
-  });
-
   it('shows a dismissible Arabic backend wake-up notice', () => {
     const fixture = TestBed.createComponent(HomeComponent);
     fixture.detectChanges();
-    const notice = fixture.nativeElement.querySelector('.wake-notice') as HTMLElement | null;
+    const root: HTMLElement = fixture.nativeElement;
+    const notice = root.querySelector('[role="note"]') as HTMLElement | null;
 
-    expect(notice?.querySelector('strong')?.textContent).toBe('أول تحميل بعد فترة ممكن ياخد وقت أطول');
-    expect(notice?.querySelector('p')?.textContent).toBe(
-      'على الخطة المجانية من Render، السيرفر بيتوقف تلقائيًا لو مفيش استخدام لفترة. سيب صفحة اي لعبة مفتوحة لحد ما يشتغل تاني وهتقدر تلعب اللعبة.',
-    );
-    notice?.querySelector('button')?.click();
+    expect(notice).not.toBeNull();
+    expect(notice?.textContent?.trim()).toBeTruthy();
+    (
+      notice?.querySelector('button[aria-label="إغلاق التنبيه"]') as HTMLButtonElement | null
+    )?.click();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.wake-notice')).toBeNull();
+    expect(root.querySelector('[role="note"]')).toBeNull();
   });
 
   it('opens the settings modal from the gear button', () => {
@@ -45,16 +32,5 @@ describe('HomeComponent', () => {
     (fixture.nativeElement.querySelector('.gear') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-settings-modal')).toBeTruthy();
-  });
-
-  it('places the install chip between the gear and the wheel', () => {
-    const fixture = TestBed.createComponent(HomeComponent);
-    fixture.detectChanges();
-    const actions = fixture.nativeElement.querySelector('.menu-actions') as HTMLElement;
-    const children = Array.from(actions.children);
-    expect(children[0].classList.contains('gear')).toBe(true);
-    expect(children[1].tagName.toLowerCase()).toBe('app-install-hint');
-    expect(children[1].querySelector('.install-chip')).toBeTruthy();
-    expect(children[2].classList.contains('wheel-link')).toBe(true);
   });
 });

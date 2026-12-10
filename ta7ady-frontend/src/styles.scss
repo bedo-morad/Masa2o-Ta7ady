@@ -16,6 +16,7 @@
 // so switching themes never touches component code.
 :root,
 :root[data-theme='night'] {
+  color-scheme: only dark;
   --pitch-bg: #0a0f0c;
   --pitch-surface: #131b16;
   --pitch-surface-2: #1c2821;
@@ -30,6 +31,7 @@
 
 // Morning Coffee: warm sand paper, bronze interactive, for daylight cafe play.
 :root[data-theme='sand'] {
+  color-scheme: only light;
   --pitch-bg: #f4edde;
   --pitch-surface: #fffdf6;
   --pitch-surface-2: #ece0c6;
@@ -44,6 +46,7 @@
 
 // Lazward: Deep Lapis + Warm Sand + Muted Amber, for focused night play.
 :root[data-theme='lapis'] {
+  color-scheme: only dark;
   --pitch-bg: #0b1220;
   --pitch-surface: #131e32;
   --pitch-surface-2: #1a2b4a;

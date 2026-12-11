@@ -38,8 +38,12 @@ Goal: no spaghetti, no duplicates, files a phone-referee project can maintain.
   `model`). Plain-property mutation that must re-render is a bug.
 - Loads via `httpResource` (reactive to signals, `.reload()` for redraws); mutations via
   `ApiService` + `firstValueFrom`. No manual subscriptions without `takeUntilDestroyed`.
-- Standalone 4-file components (`.ts` + `.html` + `.scss` + `.spec.ts`). Every component
-  ships a spec covering its math/state transitions (attribution, strikes, audit).
+- Standalone 4-file components (`.ts` + `.html` + `.scss` + `.spec.ts`). A component that
+  owns math, state transitions, or other behaviour ships a spec covering it
+  (attribution, strikes, audit). A component may omit a local spec only when it is a
+  trivial wrapper/presentational renderer with no state or rules of its own, or when a
+  surviving twin/integration spec already covers its rendered behaviour — never add a
+  mount-only spec just to satisfy the four-file shape (see the §6 testing rubric).
   Narrow exception: stateless Manage editor renderers that only bind inputs and
   forward form actions may reuse the existing rendered Manage integration specs
   instead of adding duplicate local specs. Those specs must exercise the actual
@@ -131,6 +135,9 @@ quality bar; future changes should be understandable, testable, and contained.
 - **Test behavior, not file shape.** Characterize existing behavior at the relevant
   public seams before moving under-tested logic. Keep tests focused on observable
   outcomes and preserve the current rules through each small refactoring slice.
+- **Keep naming and ownership consistent.** Use the domain glossary and existing
+  Angular conventions; make the owner of state and side effects obvious. Remove
+  replaced implementations rather than leaving parallel sources of truth.
 
 ### Testing rubric (low-signal purge)
 
@@ -165,10 +172,6 @@ test and call it out instead.
 
 Review question for every new or surviving test: _"Name the realistic
 production bug this catches — and is it the only test that would?"_
-
-- **Keep naming and ownership consistent.** Use the domain glossary and existing
-  Angular conventions; make the owner of state and side effects obvious. Remove
-  replaced implementations rather than leaving parallel sources of truth.
 
 ## 7. Quality gates (every commit)
 

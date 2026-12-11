@@ -37,6 +37,13 @@ describe('SettingsService', () => {
     expect(fresh.playersA()).toEqual(['أحمد', '']);
   });
 
+  it('clamps volume to 0–10', () => {
+    svc.setAlarmVolume(-3);
+    expect(svc.alarmVolume()).toBe(0);
+    svc.setAlarmVolume(99);
+    expect(svc.alarmVolume()).toBe(10);
+  });
+
   it('timerSeconds falls back until an override is set', () => {
     expect(svc.timerSeconds('password', 60)).toBe(60);
     svc.setTimerOverride('password', 45);

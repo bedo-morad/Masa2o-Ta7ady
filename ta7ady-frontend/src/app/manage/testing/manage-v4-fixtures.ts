@@ -68,7 +68,13 @@ export async function showV4(
   fixture.detectChanges();
 }
 export async function drainList(httpMock: HttpTestingController, pool = 'players'): Promise<void> {
-  await new Promise((r) => setTimeout(r, 0));
+  // Settle barrier: yield microtasks so the post-add reload request lands,
+  // then flush whatever arrived (twice, in case flushing schedules another).
+  await Promise.resolve();
+  await Promise.resolve();
+  for (const req of httpMock.match((r) => r.url.includes(`/${pool}/all`)))
+    req.flush({ content: [], totalElements: 0, totalPages: 0, number: 0, size: 20 });
+  await Promise.resolve();
   for (const req of httpMock.match((r) => r.url.includes(`/${pool}/all`)))
     req.flush({ content: [], totalElements: 0, totalPages: 0, number: 0, size: 20 });
 }

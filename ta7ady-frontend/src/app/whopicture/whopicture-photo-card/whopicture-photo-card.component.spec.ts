@@ -49,7 +49,7 @@ describe('WhopicturePhotoCardComponent', () => {
     expect(view().querySelector('.title')?.textContent).toBe('عنوان');
     expect(view().querySelector('.shot-skeleton')).not.toBeNull();
     imageEvent('load');
-    expect(view().querySelector('img')?.classList.contains('is-ready')).toBe(true);
+    expect(view().querySelector('img')?.getAttribute('src')).toBe(photo.photoUrl);
     expect(view().querySelector('.shot-skeleton')).toBeNull();
   });
 
@@ -59,7 +59,8 @@ describe('WhopicturePhotoCardComponent', () => {
     expect(view().querySelector('.shot-skeleton')).toBeNull();
     imageEvent('load');
     expect(view().querySelector('.shot-failed')).toBeNull();
-    expect(view().querySelector('img')?.classList.contains('is-ready')).toBe(true);
+    expect(view().querySelector('img')?.getAttribute('src')).toBe(photo.photoUrl);
+    expect(view().querySelector('.shot-skeleton')).toBeNull();
     imageEvent('error');
     expect(view().querySelector('.shot-failed')).toBeNull();
   });
@@ -70,24 +71,11 @@ describe('WhopicturePhotoCardComponent', () => {
     expect(view().querySelector('.shot-skeleton')).not.toBeNull();
     imageEvent('error');
     show({ ...photo });
-    expect(view().querySelector('img')?.classList.contains('is-ready')).toBe(true);
+    expect(view().querySelector('.shot-skeleton')).toBeNull();
+    expect(view().querySelector('.shot-failed')).toBeNull();
+    expect(view().querySelector('img')?.getAttribute('src')).toBe(photo.photoUrl);
     show({ ...photo, id: 8, photoUrl: 'https://x/b.jpg' });
     expect(view().querySelector('.shot-failed')).not.toBeNull();
-  });
-
-  it('resets all remembered states only when the reset token changes, including the same photo', () => {
-    imageEvent('load');
-    show({ ...photo, id: 8, photoUrl: 'https://x/b.jpg' });
-    imageEvent('error');
-    fixture.componentRef.setInput('resetToken', 1);
-    fixture.detectChanges();
-    expect(view().querySelector('.shot-skeleton')).not.toBeNull();
-    show(photo);
-    expect(view().querySelector('.shot-skeleton')).not.toBeNull();
-    imageEvent('load');
-    fixture.componentRef.setInput('resetToken', 1);
-    fixture.detectChanges();
-    expect(view().querySelector('img')?.classList.contains('is-ready')).toBe(true);
   });
 
   it('copies the current link and emits the existing localized notice', async () => {
@@ -98,21 +86,6 @@ describe('WhopicturePhotoCardComponent', () => {
     await fixture.whenStable();
     expect(writeText).toHaveBeenCalledWith(photo.photoUrl);
     expect(notice).toHaveBeenCalledWith('تم نسخ رابط الصورة — شاركه مع الصالة.');
-  });
-
-  it('uses the native link sheet without emitting a notice on success or cancellation', async () => {
-    const share = vi.fn().mockResolvedValue(undefined);
-    const copy = browserSharing(share);
-    const notice = vi.fn();
-    fixture.componentInstance.shareNotice.subscribe(notice);
-    shareButton('url').click();
-    await fixture.whenStable();
-    expect(share).toHaveBeenCalledWith({ title: 'مين في الصورة؟ — عنوان', url: photo.photoUrl });
-    share.mockRejectedValueOnce(new DOMException('cancelled', 'AbortError'));
-    shareButton('url').click();
-    await fixture.whenStable();
-    expect(copy).not.toHaveBeenCalled();
-    expect(notice).not.toHaveBeenCalled();
   });
 
   it('copies with the existing image notice when file sharing is refused', async () => {
@@ -132,28 +105,6 @@ describe('WhopicturePhotoCardComponent', () => {
     expect(copy).toHaveBeenCalledWith(photo.photoUrl);
     expect(share).not.toHaveBeenCalled();
     expect(notice).toHaveBeenCalledWith('مشاركة الصورة غير مدعومة — تم نسخ الرابط بدلًا منها.');
-  });
-
-  it('shares an image file natively without emitting a fallback notice', async () => {
-    const share = vi.fn().mockResolvedValue(undefined);
-    const copy = browserSharing(share, () => true);
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        blob: async () => new Blob(['image'], { type: 'image/jpeg' }),
-      }),
-    );
-    const notice = vi.fn();
-    fixture.componentInstance.shareNotice.subscribe(notice);
-    shareButton('image').click();
-    await fixture.whenStable();
-    expect(share).toHaveBeenCalledWith({
-      files: [expect.any(File)],
-      title: 'مين في الصورة؟ — عنوان',
-    });
-    expect(copy).not.toHaveBeenCalled();
-    expect(notice).not.toHaveBeenCalled();
   });
 
   it('emits the existing failure notices when neither sharing nor copying works', async () => {

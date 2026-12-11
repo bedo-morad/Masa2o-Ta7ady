@@ -38,8 +38,12 @@ Goal: no spaghetti, no duplicates, files a phone-referee project can maintain.
   `model`). Plain-property mutation that must re-render is a bug.
 - Loads via `httpResource` (reactive to signals, `.reload()` for redraws); mutations via
   `ApiService` + `firstValueFrom`. No manual subscriptions without `takeUntilDestroyed`.
-- Standalone 4-file components (`.ts` + `.html` + `.scss` + `.spec.ts`). Every component
-  ships a spec covering its math/state transitions (attribution, strikes, audit).
+- Standalone 4-file components (`.ts` + `.html` + `.scss` + `.spec.ts`). A component that
+  owns math, state transitions, or other behaviour ships a spec covering it
+  (attribution, strikes, audit). A component may omit a local spec only when it is a
+  trivial wrapper/presentational renderer with no state or rules of its own, or when a
+  surviving twin/integration spec already covers its rendered behaviour — never add a
+  mount-only spec just to satisfy the four-file shape (see the §6 testing rubric).
   Narrow exception: stateless Manage editor renderers that only bind inputs and
   forward form actions may reuse the existing rendered Manage integration specs
   instead of adding duplicate local specs. Those specs must exercise the actual
@@ -134,6 +138,40 @@ quality bar; future changes should be understandable, testable, and contained.
 - **Keep naming and ownership consistent.** Use the domain glossary and existing
   Angular conventions; make the owner of state and side effects obvious. Remove
   replaced implementations rather than leaving parallel sources of truth.
+
+### Testing rubric (low-signal purge)
+
+A test is low-signal when it passes (or fails noisily) without verifying meaningful
+behaviour or a critical user flow — it checks surface-level or internal details
+that stay green while the feature is broken. Delete tests that are mount-only /
+truthiness checks (`expect(component).toBeTruthy()`), trivial wrapper or
+presentational checks, copy/styling/DOM-order/class pins, mock mirrors,
+duplicates with a surviving twin, redundant `.each` rows, exotic inputs, or
+cosmetic edges. Assertions should drive real interactions (clicks, input,
+submit) and assert rendered or accessible outcomes (visible text, scores,
+`aria-pressed`/`aria-selected`, disabled state, wire payloads at the HTTP seam),
+not signal reads, method round-trips, or CSS class names alone.
+
+- Positive example: a Manage form test that fills the rendered inputs, submits,
+  and asserts the per-pool payload sent to the API plus the visible success
+  toast — it fails if the template binding or payload shape breaks.
+- Negative example: `it('creates', () => expect(component).toBeTruthy())` — it
+  stays green even if every button, binding, and rule in the template is broken.
+
+**Protected sole guards — never delete:** a test that is the only coverage of a
+realistic bug must stay (rewritten to the rendered layer if needed). Protected
+classes are scoring rules and reversals, audit-ledger invariants (sequence,
+caps), persisted keys and fallbacks, backend wire payloads (page/size/sort,
+per-pool add/edit/import payloads), admin auth boundaries (header present, no
+credential when locked, 401 relock), draw/reroll/share error paths,
+undo/no-side-effect rules, navigation bounds hit in normal play, install
+platform classification core cases, double-placement existence, and alarm
+pattern/gain identity. Deleting a sole guard is the one unforgivable cut; if a
+proposed deletion would remove the only coverage of such a rule, restore the
+test and call it out instead.
+
+Review question for every new or surviving test: _"Name the realistic
+production bug this catches — and is it the only test that would?"_
 
 ## 7. Quality gates (every commit)
 

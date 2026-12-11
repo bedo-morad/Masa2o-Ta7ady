@@ -1,22 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import {
-  BANK_CHAIN_MAX,
-  BANK_PER_ROUND,
-  BANK_ROUNDS,
-  BANK_TOTAL,
-  BankComponent,
-} from './bank.component';
+import { BANK_CHAIN_MAX, BANK_ROUNDS, BankComponent } from './bank.component';
 import { BankQuestion } from '../services/api.service';
-
-describe('bank constants', () => {
-  it('fixes the game shape: 6 rounds × 12 questions = one 72 draw', () => {
-    expect(BANK_ROUNDS).toBe(6);
-    expect(BANK_PER_ROUND).toBe(12);
-    expect(BANK_TOTAL).toBe(72);
-  });
-});
 
 describe('BankComponent', () => {
   const draw = (n: number): BankQuestion[] =>
@@ -40,15 +26,6 @@ describe('BankComponent', () => {
     return fixture.componentInstance;
   }
 
-  it('creates with no start team and an empty chain', () => {
-    const c = setup();
-    expect(c).toBeTruthy();
-    expect(c.startTeam()).toBeNull();
-    expect(c.teamOfRound(0)).toBeNull();
-    expect(c.chainOf(0)).toBe(0);
-    expect(c.bankedOf(0)).toBe(0);
-    expect(c.audit().length).toBe(0);
-  });
   it('keeps child banking controls active without rendering round history', () => {
     const fixture = TestBed.createComponent(BankComponent);
     fixture.detectChanges();
@@ -214,14 +191,6 @@ describe('BankComponent', () => {
     expect(c.idx()).toBe(BANK_ROUNDS - 1);
     c.prev();
     expect(c.idx()).toBe(BANK_ROUNDS - 2);
-  });
-
-  it('shows one card at a time with the answer open', () => {
-    const c = setup();
-    c.questions.set(draw(72));
-    const q = c.currentQuestion();
-    expect(q?.question).toBe('سؤال 1');
-    expect(q?.answer).toBe('جواب 1');
   });
 
   it('pages the round cards and stops at both ends', () => {

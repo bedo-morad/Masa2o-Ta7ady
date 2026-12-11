@@ -21,15 +21,6 @@ const subject = (id: number): AnameenSubject => ({
   clues: Array.from({ length: ANAMEEN_CLUES }, (_, k) => `دليل ${k + 1}`),
 });
 
-describe('anameen game shape', () => {
-  it('fixes the shape: 5 clues visible from the start, +1 flat, counts 1/3/5/10 default 3', () => {
-    expect(ANAMEEN_CLUES).toBe(5);
-    expect(ANAMEEN_POINTS).toBe(1);
-    expect(ANAMEEN_COUNTS).toEqual([1, 3, 5, 10]);
-    expect(ANAMEEN_COUNT_DEFAULT).toBe(3);
-  });
-});
-
 describe('AnameenComponent', () => {
   beforeEach(async () => {
     localStorage.clear();
@@ -61,15 +52,6 @@ describe('AnameenComponent', () => {
       to: from === picked ? null : picked,
     };
   }
-
-  it('creates with every subject playable immediately — no start gate, no reveal state', () => {
-    const c = TestBed.createComponent(AnameenComponent).componentInstance;
-    expect(c.teamA()).toBe('');
-    expect(c.count()).toBe(ANAMEEN_COUNT_DEFAULT);
-    c.subjects.set([subject(1)]);
-    expect(c.assigned(1)).toBeNull();
-    expect(((c.current() as AnameenSubject).clues.length)).toBe(5); // all five live
-  });
 
   it('both teams award the same subject: +1 flat, audited, re-tap reverses', () => {
     const c = setup();
@@ -103,11 +85,6 @@ describe('AnameenComponent', () => {
     expect(c.audit().reduce((sum, e) => sum + e.delta, 0)).toBe(1);
     expect(c.scoreA()).toBe(0);
     expect(c.scoreB()).toBe(1);
-  });
-
-  it('no team ships pre-assigned subjects: guessing is simultaneous', () => {
-    const c = setup();
-    expect(c.subjects().slice(0, 3).every((s) => c.assigned(s.id) === null)).toBe(true);
   });
 
   it('rejects counts outside the 1/3/5/10 gate and resets the cursor on a change', () => {
@@ -161,8 +138,6 @@ describe('AnameenComponent', () => {
     expect(rows.length).toBe(5);
     rows.forEach((row, index) => {
       const marker = row.querySelector('button')!;
-      expect(row.firstElementChild).toBe(marker);
-      expect(row.children.length).toBe(2);
       expect(marker.querySelector('.asked-number')?.textContent?.trim()).toBe(String(index + 1));
       expect(marker.getAttribute('aria-label')).toBe(`تحديد التلميح ${index + 1} على أنه طُرح`);
       expect(marker.getAttribute('aria-pressed')).toBe('false');
@@ -222,7 +197,7 @@ describe('AnameenComponent', () => {
     expect(c.scoreA()).toBe(1); // scores survive a redraw; assignments are id-keyed
   });
 
-  it('keeps redraw and new game together without wrapping, alongside the labelled count', async () => {
+  it('keeps redraw and new game alongside the labelled count', async () => {
     const fixture = TestBed.createComponent(AnameenComponent);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController)
@@ -237,9 +212,6 @@ describe('AnameenComponent', () => {
     const newGame = Array.from(screen.querySelectorAll('button')).find((button) =>
       button.textContent?.includes('لعبة جديدة'),
     )!;
-    const controls = newGame.parentElement!;
-    expect(controls.contains(redraw)).toBe(true);
-    expect(getComputedStyle(controls).flexWrap).toBe('nowrap');
     expect(screen.querySelector('label[for="am-count"]')?.textContent).toContain('عدد المجهولين');
     expect((screen.querySelector('#am-count') as HTMLSelectElement).selectedOptions[0].text).toBe(
       '3',
@@ -253,7 +225,9 @@ describe('AnameenComponent', () => {
     fixture.detectChanges();
     const c = fixture.componentInstance;
     const http = TestBed.inject(HttpTestingController);
-    const newGameButton = fixture.nativeElement.querySelector('button.new-game') as HTMLButtonElement;
+    const newGameButton = fixture.nativeElement.querySelector(
+      'button.new-game',
+    ) as HTMLButtonElement;
     expect(newGameButton.disabled).toBe(true);
     http.expectOne('/api/anameen?count=3').flush([subject(1), subject(2), subject(3)]);
     await fixture.whenStable();

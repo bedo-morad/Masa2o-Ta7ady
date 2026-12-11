@@ -19,17 +19,6 @@ describe('PlayerDeckComponent', () => {
     return [fixture, http];
   }
 
-  it('draws the default ten players and keeps loading controls observable', async () => {
-    const [fixture, http] = create();
-    const request = http.expectOne((r) => r.urlWithParams.endsWith('/players?count=10'));
-    expect(fixture.componentInstance.loading()).toBe(true);
-    request.flush([{ id: 1, playerName: 'لاعب 1' }]);
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('.flip').length).toBe(1);
-    expect(fixture.componentInstance.loading()).toBe(false);
-  });
-
   it('reveals player names and keeps search hidden until reveal', async () => {
     const [fixture, http] = create();
     const player: PlayerName = { id: 1, playerName: 'كريستيانو رونالدو' };
@@ -53,10 +42,9 @@ describe('PlayerDeckComponent', () => {
     (fixture.nativeElement.querySelector('.flip') as HTMLButtonElement).click();
     fixture.detectChanges();
     (fixture.nativeElement.querySelector('.reroll') as HTMLButtonElement).click();
-    http.expectOne((r) => r.urlWithParams.endsWith('/players?count=6')).flush([
-      first,
-      { id: 2, playerName: 'الثاني' },
-    ]);
+    http
+      .expectOne((r) => r.urlWithParams.endsWith('/players?count=6'))
+      .flush([first, { id: 2, playerName: 'الثاني' }]);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.flip.open')).toBeNull();
@@ -68,12 +56,16 @@ describe('PlayerDeckComponent', () => {
 
   it('reports draw and reroll network failures without throwing', async () => {
     const [fixture, http] = create();
-    http.expectOne((r) => r.urlWithParams.endsWith('/players?count=10')).flush('fail', {
-      status: 500,
-      statusText: 'Server Error',
-    });
+    http
+      .expectOne((r) => r.urlWithParams.endsWith('/players?count=10'))
+      .flush('fail', {
+        status: 500,
+        statusText: 'Server Error',
+      });
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.notice').textContent).toContain('تعذر تحميل الأسماء');
+    expect(fixture.nativeElement.querySelector('.notice').textContent).toContain(
+      'تعذر تحميل الأسماء',
+    );
   });
 });

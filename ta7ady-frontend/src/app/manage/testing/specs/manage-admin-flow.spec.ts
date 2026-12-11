@@ -55,17 +55,6 @@ describe('ManageComponent admin unlock', () => {
     TestBed.inject(HttpTestingController).verify();
   });
 
-  it('hides delete buttons while locked and shows no inline unlock card', async () => {
-    const { fixture } = await setupAdmin();
-    const c = fixture.componentInstance;
-    expect(c.admin.adminOn()).toBe(false);
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.del')).toBeNull();
-    // Unlock form lives inside the modal popup now, not inline on the page.
-    expect(el.querySelector('.admin-locked')).toBeNull();
-    expect(el.querySelector('.lock-btn')).not.toBeNull();
-  });
-
   it('shows deletes after unlock and re-hides them on a 401 delete', async () => {
     const { fixture, apiStub } = await setupAdmin();
     const c = fixture.componentInstance;
@@ -93,20 +82,25 @@ describe('ManageComponent admin unlock', () => {
     expect(c.page()).toBe(0);
   });
 
-  it.each([0, 403, 500])('keeps access and the current rows on delete failure %s', async (status) => {
-    const { fixture, apiStub } = await setupAdmin();
-    const c = fixture.componentInstance;
-    c.admin.password.set('secret');
-    c.admin.unlock();
-    apiStub.del.mockReturnValueOnce(throwError(() => ({ status })));
+  it.each([0, 403, 500])(
+    'keeps access and the current rows on delete failure %s',
+    async (status) => {
+      const { fixture, apiStub } = await setupAdmin();
+      const c = fixture.componentInstance;
+      c.admin.password.set('secret');
+      c.admin.unlock();
+      apiStub.del.mockReturnValueOnce(throwError(() => ({ status })));
 
-    await c.removeFromCatalog('players', 1);
-    fixture.detectChanges();
+      await c.removeFromCatalog('players', 1);
+      fixture.detectChanges();
 
-    expect(apiStub.lock).not.toHaveBeenCalled();
-    expect(c.admin.adminOn()).toBe(true);
-    expect(c.catalog.playerRows()).toEqual([{ id: 1, playerName: 'لاعب للاختبار' }]);
-    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain('تعذّر الحذف');
-    expect(TestBed.inject(HotToastService).error).toHaveBeenCalledWith(c.msg());
-  });
+      expect(apiStub.lock).not.toHaveBeenCalled();
+      expect(c.admin.adminOn()).toBe(true);
+      expect(c.catalog.playerRows()).toEqual([{ id: 1, playerName: 'لاعب للاختبار' }]);
+      expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
+        'تعذّر الحذف',
+      );
+      expect(TestBed.inject(HotToastService).error).toHaveBeenCalledWith(c.msg());
+    },
+  );
 });

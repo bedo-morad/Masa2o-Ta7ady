@@ -36,9 +36,8 @@ async function expectHistoryHidden<T extends AuditedGame>(
   fixture.detectChanges();
   const root: HTMLElement = fixture.nativeElement;
   expect(root.querySelector(contentSelector)).not.toBeNull();
-  expect(root.querySelector('app-audit-strip, .audit, .history, .dot-bank')).toBeNull();
-  expect(game.audit()).toBe(entries);
-  expect(game.scoreA()).toBe(-3);
+  expect(root.textContent).not.toContain('احتساب سابق');
+  expect(root.querySelector('.team-a .score')?.textContent?.trim()).toBe('-3');
 }
 
 const players = Array.from({ length: 11 }, (_, i) => `لاعب ${i + 1}`);

@@ -13,18 +13,14 @@ describe('PasswordComponent', () => {
     }).compileComponents();
   });
 
-  it('creates', () => {
-    const fixture = TestBed.createComponent(PasswordComponent);
-    fixture.detectChanges();
-    expect(fixture.componentInstance).toBeTruthy();
-  });
-
   it('shows the encoded player search only while the card is revealed', async () => {
     const fixture: ComponentFixture<PasswordComponent> = TestBed.createComponent(PasswordComponent);
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     const player: PlayerName = { id: 1, playerName: 'كريستيانو رونالدو' };
-    http.expectOne((request) => request.urlWithParams.endsWith('/players?count=10')).flush([player]);
+    http
+      .expectOne((request) => request.urlWithParams.endsWith('/players?count=10'))
+      .flush([player]);
     await fixture.whenStable();
     fixture.detectChanges();
 

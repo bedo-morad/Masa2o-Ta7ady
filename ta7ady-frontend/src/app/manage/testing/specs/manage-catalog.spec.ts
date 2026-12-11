@@ -155,7 +155,9 @@ describe('ManageComponent catalog lifecycle', () => {
     });
     await fixture.whenStable();
     c.onImported();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
     const refresh = httpMock.expectOne((r) => r.url.includes('/players/all'));
     expect(refresh.request.urlWithParams).toContain('page=1');
     refresh.flush({ content: [], totalElements: 0, totalPages: 0, number: 1, size: 20 });
@@ -169,7 +171,9 @@ describe('ManageComponent catalog lifecycle', () => {
     await c.removeFromCatalog('players', 1);
     expect(c.msg()).toBe('');
     expect(apiStub.del).toHaveBeenCalledWith('players', 1);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await Promise.resolve();
+    await Promise.resolve();
+    fixture.detectChanges();
     const refresh = httpMock.expectOne((r) => r.url.includes('/players/all'));
     refresh.flush({ content: [], totalElements: 0, totalPages: 0, number: 0, size: 20 });
 

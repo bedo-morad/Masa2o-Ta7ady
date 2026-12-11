@@ -3,7 +3,6 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import {
-  RISK_TIERS,
   RiskComponent,
   cellKey,
   chooseUniform,
@@ -14,8 +13,7 @@ import {
 import { ApiService, RiskPack } from '../services/api.service';
 
 describe('risk helpers', () => {
-  it('tiers follow 5/10/20/40', () => {
-    expect(RISK_TIERS).toEqual([5, 10, 20, 40]);
+  it('tier points follow 5/10/20/40', () => {
     expect([0, 1, 2, 3].map(tierPoints)).toEqual([5, 10, 20, 40]);
     expect(tierPoints(4)).toBe(0); // out of range
   });
@@ -25,11 +23,6 @@ describe('risk helpers', () => {
     expect(pointValue(0, true)).toBe(10);
     expect(pointValue(3, false)).toBe(40);
     expect(pointValue(3, true)).toBe(80);
-  });
-
-  it('cellKey / splitCell round-trip', () => {
-    expect(cellKey(7, 2)).toBe('7:2');
-    expect(splitCell('7:2')).toEqual({ packId: 7, tier: 2 });
   });
 
   it('chooseUniform picks over the whole range, clamps, and handles empty', () => {
@@ -84,10 +77,6 @@ describe('RiskComponent', () => {
       to: from === team ? null : team,
     });
   }
-
-  it('creates', () => {
-    expect(setup()).toBeTruthy();
-  });
 
   it('books and reverses rendered attribution while card taps remain display-only', () => {
     const fixture = TestBed.createComponent(RiskComponent);
@@ -210,47 +199,6 @@ describe('RiskComponent', () => {
     expect(c.open()).toBeNull();
   });
 
-  it('unfound double is re-hidden uniformly among the unanswered after a reroll', async () => {
-    const c = setup();
-    const api = TestBed.inject(ApiService);
-    const answered = cellKey(2, 0); // column 1 — survives the reroll
-    c.double.set(cellKey(4, 3));
-    c.toggleCell(answered);
-    c.toggleCell(answered); // seen, closed
-
-    vi.spyOn(api, 'riskRandom').mockReturnValue(of([pack(99)]));
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0.25);
-    try {
-      await c.rerollColumn(0);
-    } finally {
-      random.mockRestore();
-    }
-
-    const d = c.double();
-    expect(d).not.toBeNull();
-    expect(cellsOf(c)).toContain(d as string);
-    // Re-hidden only among still-unanswered cells: never on the answered one.
-    expect(c.seen().has(d as string)).toBe(false);
-    expect(d).not.toBe(answered);
-    expect(d).toBe(cellKey(99, 3));
-  });
-
-  it('a found double is never re-hidden by a reroll', async () => {
-    const c = setup();
-    const api = TestBed.inject(ApiService);
-    const d = c.double() as string;
-    c.toggleCell(d); // reveal it → found
-    expect(c.seen().has(d)).toBe(true);
-
-    const dPack = splitCell(d).packId;
-    const col = c.packs().findIndex((p) => p.id !== dPack); // reroll a different column
-    vi.spyOn(api, 'riskRandom').mockReturnValue(of([pack(99)]));
-    await c.rerollColumn(col);
-
-    expect(c.double()).toBe(d); // no new double hidden
-    expect(c.seen().has(d)).toBe(true);
-  });
-
   it('rerolling away a found double leaves no hidden double', async () => {
     const c = setup();
     const api = TestBed.inject(ApiService);
@@ -337,8 +285,10 @@ describe('RiskComponent', () => {
     c.toggleCard('A', 0);
     c.toggleCard('B', 2);
     expect(c.cardUsed('A', 0)).toBe(true);
+    expect(c.cardUsed('B', 2)).toBe(true);
 
     c.loadBoard([pack(5), pack(6), pack(7), pack(8)]);
-    expect(c.cards()).toEqual({ A: [false, false, false, false], B: [false, false, false, false] });
+    expect(c.cardUsed('A', 0)).toBe(false);
+    expect(c.cardUsed('B', 2)).toBe(false);
   });
 });

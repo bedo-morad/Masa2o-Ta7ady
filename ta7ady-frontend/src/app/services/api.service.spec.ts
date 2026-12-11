@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { API_BASE, ApiService } from './api.service';
+import { ApiService } from './api.service';
 
 describe('ApiService same-origin routing', () => {
   let api: ApiService;
@@ -20,10 +20,6 @@ describe('ApiService same-origin routing', () => {
     api.lock();
     TestBed.resetTestingModule();
     http.verify();
-  });
-
-  it('exports a host-independent base for resource consumers', () => {
-    expect(API_BASE).toBe('/api');
   });
 
   it('loads Manage pages through the same origin with pagination intact', () => {

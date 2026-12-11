@@ -30,10 +30,12 @@ describe('AlarmService', () => {
     expect(alarm.patternFor('gong')).toEqual([220, 277.18]);
   });
 
-  it('play() with volume 0 creates no audio context or oscillator', () => {
-    settings.setAlarmVolume(0);
+  function installFakeAudioContext(): {
+    oscillators: { type: OscillatorType }[];
+    contextsCreated: () => number;
+  } {
     let contextsCreated = 0;
-    let oscillatorsCreated = 0;
+    const oscillators: { type: OscillatorType }[] = [];
     class FakeAudioContext {
       state = 'running';
       currentTime = 0;
@@ -42,14 +44,15 @@ describe('AlarmService', () => {
         return Promise.resolve();
       }
       createOscillator() {
-        oscillatorsCreated++;
-        return {
+        const oscillator = {
           connect: () => undefined,
           start: () => undefined,
           stop: () => undefined,
           frequency: { value: 0 },
-          type: 'sine' as OscillatorType,
+          type: '' as OscillatorType,
         };
+        oscillators.push(oscillator);
+        return oscillator;
       }
       createGain() {
         return {
@@ -68,12 +71,43 @@ describe('AlarmService', () => {
       configurable: true,
       value: FakeAudioContext,
     });
+    return { oscillators, contextsCreated: () => contextsCreated };
+  }
+
+  function removeFakeAudioContext(): void {
+    Reflect.deleteProperty(window, 'AudioContext');
+  }
+
+  it('paces the gong slower so it can ring', () => {
+    expect(alarm.timingFor('gong').step).toBeGreaterThan(alarm.timingFor('triplet').step);
+    expect(alarm.timingFor('gong').dur).toBeGreaterThan(alarm.timingFor('classic').dur);
+  });
+
+  it('play() with volume 0 creates no audio context or oscillator', () => {
+    settings.setAlarmVolume(0);
+    const fake = installFakeAudioContext();
     try {
       alarm.play();
-      expect(contextsCreated).toBe(0);
-      expect(oscillatorsCreated).toBe(0);
+      expect(fake.contextsCreated()).toBe(0);
+      expect(fake.oscillators).toHaveLength(0);
     } finally {
-      Reflect.deleteProperty(window, 'AudioContext');
+      removeFakeAudioContext();
+    }
+  });
+
+  it('uses a soft sine wave for every sound', () => {
+    settings.setAlarmVolume(5);
+    const fake = installFakeAudioContext();
+    try {
+      for (const id of ['classic', 'triplet', 'gong'] as const) {
+        settings.setAlarmSound(id);
+        fake.oscillators.length = 0;
+        alarm.play();
+        expect(fake.oscillators.length).toBeGreaterThan(0);
+        expect(fake.oscillators.every((oscillator) => oscillator.type === 'sine')).toBe(true);
+      }
+    } finally {
+      removeFakeAudioContext();
     }
   });
 

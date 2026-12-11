@@ -66,24 +66,29 @@ describe('Manage rendered Pool forms', () => {
     http.verify();
   });
 
-  const cases: { pool: Pool; method: (typeof methods)[number] }[] = [
-    { pool: 'players', method: 'addPlayer' },
-    { pool: 'ihbid', method: 'addIhbid' },
-    { pool: 'offside', method: 'addOffside' },
-    { pool: 'top10', method: 'addTop10' },
-    { pool: 'scoresheet', method: 'addScoresheet' },
-    { pool: 'bank', method: 'addBank' },
-    { pool: 'risk', method: 'addRisk' },
-    { pool: 'anameen', method: 'addAnameen' },
-    { pool: 'whopicture', method: 'addWhopicture' },
+  const cases: { pool: Pool; method: (typeof methods)[number]; label: string }[] = [
+    { pool: 'players', method: 'addPlayer', label: 'أسماء اللاعبين' },
+    { pool: 'ihbid', method: 'addIhbid', label: 'اهبد صح' },
+    { pool: 'offside', method: 'addOffside', label: 'أوفسايد' },
+    { pool: 'top10', method: 'addTop10', label: 'توب 10' },
+    { pool: 'scoresheet', method: 'addScoresheet', label: 'سكور شيت' },
+    { pool: 'bank', method: 'addBank', label: 'بنك' },
+    { pool: 'risk', method: 'addRisk', label: 'ريسك' },
+    { pool: 'anameen', method: 'addAnameen', label: 'أنا مين؟' },
+    { pool: 'whopicture', method: 'addWhopicture', label: 'مين في الصورة' },
   ];
 
   it.each(cases)('submits bound inputs for pool $pool', async (testCase) => {
-    fixture.componentInstance.select(testCase.pool);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const tab = Array.from(root.querySelectorAll('.pools button')).find((button) =>
+      button.textContent?.includes(testCase.label),
+    ) as HTMLButtonElement;
+    expect(tab).toBeTruthy();
+    tab.click();
     flushCatalog();
     await fixture.whenStable();
     fixture.detectChanges();
-    const root = fixture.nativeElement as HTMLElement;
     const form = root.querySelector('form.add') as HTMLFormElement;
     expect(form).not.toBeNull();
     const fields = [...form.querySelectorAll('input')];
@@ -117,6 +122,10 @@ describe('Manage rendered Pool forms', () => {
     };
     expect(api[testCase.method]).toHaveBeenCalledWith(...expected[testCase.pool]);
     expect(toastSuccess).toHaveBeenCalledWith(expect.any(String));
+    fixture.detectChanges();
+    const notice = root.querySelector('[role="status"]');
+    expect(notice).not.toBeNull();
+    expect(notice?.textContent?.trim()).toBeTruthy();
     flushCatalog();
   });
 
